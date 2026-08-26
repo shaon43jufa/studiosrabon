@@ -410,10 +410,18 @@ function initBookingForm() {
       details: (form.querySelector('[name="details"]')?.value || "").trim()
     };
 
-    // Determine API endpoint depending on local file or server environment
+    // Determine API endpoint depending on local file or live production server
     const isLocalDev = window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
       ["5173", "3000", "5500", "8080", "5000"].includes(window.location.port);
-    const apiUrl = isLocalDev ? "http://127.0.0.1:8000/api/inquiries/" : "/api/inquiries/";
+
+    const DJANGO_BACKEND_URL = isLocalDev
+      ? "http://127.0.0.1:8000"
+      : "https://studiosrabon.pythonanywhere.com";
+
+    const apiUrl = `${DJANGO_BACKEND_URL}/api/inquiries/`;
+
 
     try {
       const response = await fetch(apiUrl, {
