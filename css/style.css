@@ -1534,8 +1534,38 @@ button {
 .card-green-border:hover { border-color: rgba(0, 255, 135, 0.4); }
 .card-amber-border:hover { border-color: rgba(255, 183, 3, 0.4); }
 
-.store-mobile-card {
-  display: none;
+.hub-card {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.hub-card .service-desc {
+  flex-grow: 1;
+}
+
+.hub-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-top: 16px;
+  transition: all var(--transition-fast);
+}
+
+.hub-link-cta svg {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--transition-fast);
+}
+
+.hub-card:hover .hub-link-cta svg {
+  transform: translateX(5px);
 }
 
 .service-icon {
@@ -2212,16 +2242,8 @@ button {
   .reel-tags-bar {
     display: none;
   }
-
-  .ch-store .services-grid {
-    display: none;
-  }
-
-  .store-mobile-card {
-    display: block;
-    margin-bottom: 24px;
-  }
 }
+
 
 /* --------------------------------------------------------------------------
    CHAPTER 04: TESTIMONIALS & CLIENT REVIEWS
