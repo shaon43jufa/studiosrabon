@@ -387,30 +387,77 @@ function initBookingForm() {
 
   if (!form) return;
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    const originalBtnText = btnSubmit ? btnSubmit.innerHTML : `<span>SEND PROJECT INQUIRY</span>`;
     if (btnSubmit) {
       btnSubmit.disabled = true;
       btnSubmit.innerHTML = `<span>SENDING INQUIRY...</span>`;
     }
 
-    setTimeout(() => {
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>SEND PROJECT INQUIRY</span>`;
-      }
+    if (feedback) {
+      feedback.style.display = "none";
+      feedback.className = "form-feedback";
+      feedback.textContent = "";
+    }
 
+    const payload = {
+      name: (form.querySelector('[name="name"]')?.value || "").trim(),
+      email: (form.querySelector('[name="email"]')?.value || "").trim(),
+      project_type: form.querySelector('[name="project_type"]:checked')?.value || "Music Video",
+      budget: form.querySelector('[name="budget"]')?.value || "$3,000 - $5,000",
+      details: (form.querySelector('[name="details"]')?.value || "").trim()
+    };
+
+    // Determine API endpoint depending on local file or server environment
+    const isLocalDev = window.location.protocol === "file:" ||
+      ["5173", "3000", "5500", "8080", "5000"].includes(window.location.port);
+    const apiUrl = isLocalDev ? "http://127.0.0.1:8000/api/inquiries/" : "/api/inquiries/";
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        if (feedback) {
+          feedback.style.display = "block";
+          feedback.className = "form-feedback success";
+          feedback.innerHTML = `✓ Thank you, ${payload.name}! Your project inquiry has been received. A confirmation has been sent to ${payload.email} and Nasir Uddin Shaon will follow up within 24 hours.`;
+        }
+        form.reset();
+      } else {
+        const errorMsg = data.detail || (data.email ? data.email[0] : null) || "Unable to submit inquiry. Please check your inputs or try again.";
+        if (feedback) {
+          feedback.style.display = "block";
+          feedback.className = "form-feedback error";
+          feedback.textContent = `⚠ ${errorMsg}`;
+        }
+      }
+    } catch (err) {
+      console.error("Inquiry submission error:", err);
       if (feedback) {
         feedback.style.display = "block";
-        feedback.className = "form-feedback success";
-        feedback.innerHTML = `✓ Thank you! Your project inquiry has been received. Nasir Uddin Shaon will contact you within 24 hours.`;
+        feedback.className = "form-feedback error";
+        feedback.textContent = "⚠ Connection error. Please verify the server is running or email us directly at contact@studiosrabon.com.";
       }
-
-      form.reset();
-    }, 1200);
+    } finally {
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = originalBtnText;
+      }
+    }
   });
 }
+
 
 /* --------------------------------------------------------------------------
    9. METRIC COUNTERS ANIMATION
