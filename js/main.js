@@ -7,10 +7,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initAudioToggle();
   initMobileDrawer();
+  initScrollToTop();
   initChapterScrollSpy();
   initPortfolioFilter();
   initVfxSlider();
   initVideoModal();
+  initContactModal();
   initBookingForm();
   initMetricCounters();
   initDynamicMarquee();
@@ -96,6 +98,19 @@ function initMobileDrawer() {
     link.addEventListener("click", () => {
       btnMenu.classList.remove("active");
       drawer.classList.remove("active");
+    });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   3b. SCROLL TO TOP CONTROLLER
+   -------------------------------------------------------------------------- */
+function initScrollToTop() {
+  const topTriggers = document.querySelectorAll('.brand-logo[href="#site-header"], .back-to-top, .mobile-link[href="#site-header"]');
+  topTriggers.forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 }
@@ -233,6 +248,8 @@ function initVfxSlider() {
    -------------------------------------------------------------------------- */
 function initVideoModal() {
   const modal = document.getElementById("video-modal");
+  if (!modal) return;
+
   const closeBtn = document.getElementById("modal-close-btn");
   const btnShowreel = document.getElementById("btn-play-showreel");
   const watchBtns = document.querySelectorAll(".btn-watch-modal");
@@ -378,91 +395,138 @@ function initVideoModal() {
 }
 
 /* --------------------------------------------------------------------------
+   7b. CONTACT / BOOKING MODAL CONTROLLER
+   -------------------------------------------------------------------------- */
+function initContactModal() {
+  const modal = document.getElementById("contact-modal");
+  const openBtns = document.querySelectorAll("#btn-open-contact-modal, #nav-btn-book, #mobile-btn-book");
+  const closeBtn = document.getElementById("contact-modal-close-btn");
+
+  if (!modal) return;
+
+  function openModal(e) {
+    if (e) e.preventDefault();
+    modal.classList.add("active");
+    modal.removeAttribute("inert");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.remove("active");
+    modal.setAttribute("inert", "");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  openBtns.forEach(btn => {
+    btn.addEventListener("click", openModal);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeModal);
+  }
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("active")) {
+      closeModal();
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
    8. PROJECT INQUIRY FORM CONTROLLER
    -------------------------------------------------------------------------- */
 function initBookingForm() {
-  const form = document.getElementById("project-booking-form");
-  const feedback = document.getElementById("form-feedback");
-  const btnSubmit = document.getElementById("btn-submit-booking");
+  const forms = document.querySelectorAll(".booking-form");
+  if (forms.length === 0) return;
 
-  if (!form) return;
+  forms.forEach((form) => {
+    const feedback = form.querySelector(".form-feedback") || document.getElementById("form-feedback");
+    const btnSubmit = form.querySelector(".btn-submit-form") || document.getElementById("btn-submit-booking");
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-    const originalBtnText = btnSubmit ? btnSubmit.innerHTML : `<span>SEND PROJECT INQUIRY</span>`;
-    if (btnSubmit) {
-      btnSubmit.disabled = true;
-      btnSubmit.innerHTML = `<span>SENDING INQUIRY...</span>`;
-    }
+      const originalBtnText = btnSubmit ? btnSubmit.innerHTML : `<span>SEND PROJECT INQUIRY</span>`;
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = `<span>SENDING INQUIRY...</span>`;
+      }
 
-    if (feedback) {
-      feedback.style.display = "none";
-      feedback.className = "form-feedback";
-      feedback.textContent = "";
-    }
+      if (feedback) {
+        feedback.style.display = "none";
+        feedback.className = "form-feedback";
+        feedback.textContent = "";
+      }
 
-    const payload = {
-      name: (form.querySelector('[name="name"]')?.value || "").trim(),
-      email: (form.querySelector('[name="email"]')?.value || "").trim(),
-      project_type: form.querySelector('[name="project_type"]:checked')?.value || "Music Video",
-      budget: form.querySelector('[name="budget"]')?.value || "$3,000 - $5,000",
-      details: (form.querySelector('[name="details"]')?.value || "").trim()
-    };
+      const payload = {
+        name: (form.querySelector('[name="name"]')?.value || "").trim(),
+        email: (form.querySelector('[name="email"]')?.value || "").trim(),
+        project_type: form.querySelector('[name="project_type"]:checked')?.value || "Music Video",
+        budget: form.querySelector('[name="budget"]')?.value || "$3,000 - $5,000",
+        details: (form.querySelector('[name="details"]')?.value || "").trim()
+      };
 
-    // Determine API endpoint depending on local file or live production server
-    const isLocalDev = window.location.protocol === "file:" ||
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" ||
-      ["5173", "3000", "5500", "8080", "5000"].includes(window.location.port);
+      // Determine API endpoint depending on local file or live production server
+      const isLocalDev = window.location.protocol === "file:" ||
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        ["5173", "3000", "5500", "8080", "5000"].includes(window.location.port);
 
-    const DJANGO_BACKEND_URL = isLocalDev
-      ? "http://127.0.0.1:8000"
-      : "https://studiosrabon.pythonanywhere.com";
+      const DJANGO_BACKEND_URL = isLocalDev
+        ? "http://127.0.0.1:8000"
+        : "https://studiosrabon.pythonanywhere.com";
 
-    const apiUrl = `${DJANGO_BACKEND_URL}/api/inquiries/`;
+      const apiUrl = `${DJANGO_BACKEND_URL}/api/inquiries/`;
 
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
 
-    try {
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+        const data = await response.json().catch(() => ({}));
 
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok) {
-        if (feedback) {
-          feedback.style.display = "block";
-          feedback.className = "form-feedback success";
-          feedback.innerHTML = `✓ Thank you, ${payload.name}! Your project inquiry has been received. A confirmation has been sent to ${payload.email} and Nasir Uddin Shaon will follow up within 24 hours.`;
+        if (response.ok) {
+          if (feedback) {
+            feedback.style.display = "block";
+            feedback.className = "form-feedback success";
+            feedback.innerHTML = `✓ Thank you, ${payload.name}! Your project inquiry has been received. A confirmation has been sent to ${payload.email} and Nasir Uddin Shaon will follow up within 24 hours.`;
+          }
+          form.reset();
+        } else {
+          const errorMsg = data.detail || (data.email ? data.email[0] : null) || "Unable to submit inquiry. Please check your inputs or try again.";
+          if (feedback) {
+            feedback.style.display = "block";
+            feedback.className = "form-feedback error";
+            feedback.textContent = `⚠ ${errorMsg}`;
+          }
         }
-        form.reset();
-      } else {
-        const errorMsg = data.detail || (data.email ? data.email[0] : null) || "Unable to submit inquiry. Please check your inputs or try again.";
+      } catch (err) {
+        console.error("Inquiry submission error:", err);
         if (feedback) {
           feedback.style.display = "block";
           feedback.className = "form-feedback error";
-          feedback.textContent = `⚠ ${errorMsg}`;
+          feedback.textContent = "⚠ Connection error. Please verify the server is running or email us directly at contact@studiosrabon.com.";
+        }
+      } finally {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = originalBtnText;
         }
       }
-    } catch (err) {
-      console.error("Inquiry submission error:", err);
-      if (feedback) {
-        feedback.style.display = "block";
-        feedback.className = "form-feedback error";
-        feedback.textContent = "⚠ Connection error. Please verify the server is running or email us directly at contact@studiosrabon.com.";
-      }
-    } finally {
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = originalBtnText;
-      }
-    }
+    });
   });
 }
 
