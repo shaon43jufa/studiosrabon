@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0c10" />
+
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+  <link rel="shortcut icon" type="image/x-icon" href="../assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="../assets/logo.png" />
+
+  <title>FAQ &amp; Policy | Studio Srabon — Nasir Uddin Shaon</title>
+  <meta name="description" content="Frequently asked questions, commissioning guidelines, commercial licensing terms, and studio policies for Studio Srabon." />
+  <meta name="author" content="Nasir Uddin Shaon (Studio Srabon)" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <style>
+    .page-wrap {
+      padding-top: calc(var(--header-height) + 50px);
+      padding-bottom: 90px;
+      position: relative;
+      z-index: 2;
+      min-height: 80vh;
+    }
+
+    .policy-section {
+      margin-bottom: 60px;
+    }
+
+    .policy-section-title {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .policy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .policy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: all var(--transition-smooth);
+    }
+
+    .policy-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--scope-amber);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .policy-q {
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .policy-a {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Film Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Background Particle Canvas -->
+  <canvas id="hero-bg-canvas" class="hero-bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="../" class="brand-logo" aria-label="Studio Srabon Home">
+        <img src="../assets/logo.png" alt="Studio Srabon Logo" class="brand-logo-img" />
+        <div class="brand-text">
+          <span class="brand-name">STUDIO SRABON</span>
+          <span class="brand-tag">
+            <span>Color in Sound,</span>
+            <span>Rhythm in Sight</span>
+          </span>
+        </div>
+      </a>
+
+      <div class="header-right-actions">
+        <!-- Audio Synth Toggle Button -->
+        <button id="btn-audio-toggle" class="audio-toggle-btn" type="button" aria-label="Toggle Atmosphere Audio" aria-pressed="false">
+          <div class="sound-wave-icon" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="audio-label">AUDIO <b id="audio-state-text">OFF</b></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <nav class="desktop-nav" aria-label="Main Navigation">
+          <a href="../#ch-works" class="nav-link">WORKS</a>
+          <a href="../#ch-process" class="nav-link">PROCESS</a>
+          <a href="../#ch-services" class="nav-link">SERVICES</a>
+          <a href="../#ch-more" class="nav-link">MORE</a>
+          <a href="../#ch-contact" class="btn-contact-nav" id="nav-btn-book">BOOK PROJECT</a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="drawer-inner">
+      <nav class="mobile-nav-links">
+        <a href="../#hero" class="mobile-link"><span>00</span> HOME</a>
+        <a href="../#ch-reel" class="mobile-link"><span>01</span> SHOWREEL</a>
+        <a href="../#ch-works" class="mobile-link"><span>02</span> FEATURED WORKS</a>
+        <a href="../#ch-process" class="mobile-link"><span>03</span> WORK PROCESS</a>
+        <a href="../#ch-metrics" class="mobile-link"><span>04</span> METRICS &amp; IMPACT</a>
+        <a href="../#ch-services" class="mobile-link"><span>05</span> SERVICES</a>
+        <a href="../#ch-more" class="mobile-link"><span>06</span> EXPLORE MORE</a>
+        <a href="../#ch-contact" class="mobile-link" id="mobile-btn-book"><span>07</span> CONTACT &amp; BOOKING</a>
+      </nav>
+      <div class="drawer-footer">
+        <p>STUDIO SRABON &bull; COLOR IN SOUND, RHYTHM IN SIGHT</p>
+        <p class="drawer-email">contact@studiosrabon.com</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="page-wrap">
+    <div class="section-container">
+      <div class="section-head">
+        <span class="ch-badge">KNOWLEDGE BASE &bull; STUDIO GUIDELINES</span>
+        <h1 class="section-title">FAQ &amp; POLICY</h1>
+        <p class="section-subtitle">Answers to common questions regarding client commissions, post-production workflows, commercial licensing, and studio policies.</p>
+      </div>
+
+      <!-- Section 1: Frequently Asked Questions -->
+      <section class="policy-section">
+        <h2 class="policy-section-title">Frequently Asked Questions</h2>
+        <div class="policy-grid">
+          <div class="policy-card">
+            <h3 class="policy-q">How does the project commissioning process work?</h3>
+            <p class="policy-a">We begin with creative discovery to understand your narrative goals, visual references, and timeline. Once the project scope is defined, we provide a milestone roadmap and start production upon deposit confirmation.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">What file formats and master deliverables are provided?</h3>
+            <p class="policy-a">We deliver industry-standard masters including ProRes 422 HQ / 4444, uncompressed master audio (24-bit 48kHz WAV), Rec.709 / HDR video files, web-optimized MP4 deliverables, and multi-format vertical crops for social platforms.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">What is the revision policy for commercial work?</h3>
+            <p class="policy-a">Standard project agreements include up to two rounds of consolidated revisions at each milestone (rough cut, fine cut, and final color/mastering) to ensure the project stays on schedule and aligned with the creative vision.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">What are the turnaround times for video and VFX projects?</h3>
+            <p class="policy-a">Turnaround depends on project complexity. Commercial video edits typically take 3 to 7 business days, while comprehensive 3D animation, photorealistic VFX, or full music scoring projects range from 2 to 4 weeks.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Studio Policies -->
+      <section class="policy-section">
+        <h2 class="policy-section-title">Studio Policies &amp; Licensing</h2>
+        <div class="policy-grid">
+          <div class="policy-card">
+            <h3 class="policy-q">Commercial Rights &amp; Intellectual Property</h3>
+            <p class="policy-a">Upon final payment, full commercial usage rights for the agreed distribution scope are transferred to the client. Studio Srabon retains the right to display non-confidential project excerpts in studio reels, portfolios, and exhibitions.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">Confidentiality &amp; Non-Disclosure Agreements</h3>
+            <p class="policy-a">We strictly respect client confidentiality. All unreleased scripts, rough footage, proprietary concepts, and music masters are safeguarded under NDA until official public release.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">Master Archival &amp; Project Storage</h3>
+            <p class="policy-a">Final masters and raw project files are stored on redundant local and cloud backups for a minimum of 90 days post-delivery. Extended archival services are available upon request.</p>
+          </div>
+
+          <div class="policy-card">
+            <h3 class="policy-q">Payment &amp; Deposit Structure</h3>
+            <p class="policy-a">Projects are typically scheduled with a 50% initial production deposit, with the remaining 50% due upon delivery and client approval of the final un-watermarked high-resolution master.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <div class="footer-brand-wrap">
+          <img src="../assets/logo.png" alt="Studio Srabon Logo" class="footer-logo-img" />
+          <div class="brand-name">STUDIO SRABON</div>
+        </div>
+        <p>&copy; Nasir Uddin Shaon &bull; All rights reserved.</p>
+      </div>
+
+      <div class="footer-right">
+        <a href="#site-header" class="back-to-top">
+          <span>BACK TO TOP</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/audio-synth.js"></script>
+  <script src="../js/canvas-fx.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

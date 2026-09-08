@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0c10" />
+
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+  <link rel="shortcut icon" type="image/x-icon" href="../assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="../assets/logo.png" />
+
+  <title>Announcements &amp; News | Studio Srabon — Nasir Uddin Shaon</title>
+  <meta name="description" content="Official dispatches, project milestones, press releases, and production news from Studio Srabon." />
+  <meta name="author" content="Nasir Uddin Shaon (Studio Srabon)" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <style>
+    .page-wrap {
+      padding-top: calc(var(--header-height) + 50px);
+      padding-bottom: 90px;
+      position: relative;
+      z-index: 2;
+      min-height: 80vh;
+    }
+
+    .announcements-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .news-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: all var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .news-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--scope-magenta);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .news-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .news-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 42, 141, 0.1);
+      border: 1px solid rgba(255, 42, 141, 0.4);
+      color: var(--scope-magenta);
+    }
+
+    .news-tag.tag-cyan {
+      background: rgba(0, 242, 254, 0.1);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--scope-cyan);
+    }
+
+    .news-tag.tag-green {
+      background: rgba(0, 255, 135, 0.1);
+      border-color: rgba(0, 255, 135, 0.4);
+      color: var(--scope-green);
+    }
+
+    .news-date {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    .news-title {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .news-excerpt {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Film Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Background Particle Canvas -->
+  <canvas id="hero-bg-canvas" class="hero-bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="../" class="brand-logo" aria-label="Studio Srabon Home">
+        <img src="../assets/logo.png" alt="Studio Srabon Logo" class="brand-logo-img" />
+        <div class="brand-text">
+          <span class="brand-name">STUDIO SRABON</span>
+          <span class="brand-tag">
+            <span>Color in Sound,</span>
+            <span>Rhythm in Sight</span>
+          </span>
+        </div>
+      </a>
+
+      <div class="header-right-actions">
+        <!-- Audio Synth Toggle Button -->
+        <button id="btn-audio-toggle" class="audio-toggle-btn" type="button" aria-label="Toggle Atmosphere Audio" aria-pressed="false">
+          <div class="sound-wave-icon" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="audio-label">AUDIO <b id="audio-state-text">OFF</b></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <nav class="desktop-nav" aria-label="Main Navigation">
+          <a href="../#ch-works" class="nav-link">WORKS</a>
+          <a href="../#ch-process" class="nav-link">PROCESS</a>
+          <a href="../#ch-services" class="nav-link">SERVICES</a>
+          <a href="../#ch-more" class="nav-link">MORE</a>
+          <a href="../#ch-contact" class="btn-contact-nav" id="nav-btn-book">BOOK PROJECT</a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="drawer-inner">
+      <nav class="mobile-nav-links">
+        <a href="../#hero" class="mobile-link"><span>00</span> HOME</a>
+        <a href="../#ch-reel" class="mobile-link"><span>01</span> SHOWREEL</a>
+        <a href="../#ch-works" class="mobile-link"><span>02</span> FEATURED WORKS</a>
+        <a href="../#ch-process" class="mobile-link"><span>03</span> WORK PROCESS</a>
+        <a href="../#ch-metrics" class="mobile-link"><span>04</span> METRICS &amp; IMPACT</a>
+        <a href="../#ch-services" class="mobile-link"><span>05</span> SERVICES</a>
+        <a href="../#ch-more" class="mobile-link"><span>06</span> EXPLORE MORE</a>
+        <a href="../#ch-contact" class="mobile-link" id="mobile-btn-book"><span>07</span> CONTACT &amp; BOOKING</a>
+      </nav>
+      <div class="drawer-footer">
+        <p>STUDIO SRABON &bull; COLOR IN SOUND, RHYTHM IN SIGHT</p>
+        <p class="drawer-email">contact@studiosrabon.com</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="page-wrap">
+    <div class="section-container">
+      <div class="section-head">
+        <span class="ch-badge">COMMUNICATIONS &bull; OFFICIAL DISPATCHES</span>
+        <h1 class="section-title">ANNOUNCEMENTS &amp; NEWS</h1>
+        <p class="section-subtitle">Official announcements, creative dispatches, production milestones, and release updates from Studio Srabon.</p>
+      </div>
+
+      <div class="announcements-grid">
+        <!-- Article 1 -->
+        <article class="news-card">
+          <div class="news-card-head">
+            <div class="news-meta">
+              <span class="news-tag">STUDIO RELEASE</span>
+              <span class="news-date">September 2026</span>
+            </div>
+          </div>
+          <h2 class="news-title">Studio Srabon Interactive Digital Hubs &amp; Real-Time Portals</h2>
+          <p class="news-excerpt">Unveiling the expanded Studio Srabon creative ecosystem. Including direct access to our Curated Storefront, Art Exhibitions, Timed Art Auctions, Studio Idea Boards, and Online Multiplayer Web Games.</p>
+        </article>
+
+        <!-- Article 2 -->
+        <article class="news-card">
+          <div class="news-card-head">
+            <div class="news-meta">
+              <span class="news-tag tag-cyan">MOTION &amp; VFX</span>
+              <span class="news-date">August 2026</span>
+            </div>
+          </div>
+          <h2 class="news-title">Upgraded Post-Production &amp; DaVinci Color Suite Workflow</h2>
+          <p class="news-excerpt">Integration of advanced Rec.709 and wide-gamut HDR color grading pipelines with accelerated After Effects motion workflows for upcoming cinematic client commissions and music films.</p>
+        </article>
+
+        <!-- Article 3 -->
+        <article class="news-card">
+          <div class="news-card-head">
+            <div class="news-meta">
+              <span class="news-tag tag-green">PROJECT LAUNCH</span>
+              <span class="news-date">July 2026</span>
+            </div>
+          </div>
+          <h2 class="news-title">"Scramble" Digitized Campus Card Game Release</h2>
+          <p class="news-excerpt">The real-world campus card game "Scramble" is now playable online with real-time room creation, local network matchmaking, and intuitive mobile touch support.</p>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <div class="footer-brand-wrap">
+          <img src="../assets/logo.png" alt="Studio Srabon Logo" class="footer-logo-img" />
+          <div class="brand-name">STUDIO SRABON</div>
+        </div>
+        <p>&copy; Nasir Uddin Shaon &bull; All rights reserved.</p>
+      </div>
+
+      <div class="footer-right">
+        <a href="#site-header" class="back-to-top">
+          <span>BACK TO TOP</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/audio-synth.js"></script>
+  <script src="../js/canvas-fx.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

@@ -590,7 +590,7 @@ function initDynamicMarquee() {
   while (sequenceArray.length < 24) {
     sequenceArray = sequenceArray.concat(shuffled);
   }
-  const textContent = sequenceArray.join(" • ") + " • ";
+  const textContent = sequenceArray.join("\u00A0•\u00A0") + "\u00A0•\u00A0";
 
   // 3. Render twin identical blocks for 100% seamless looping
   track.innerHTML = `
