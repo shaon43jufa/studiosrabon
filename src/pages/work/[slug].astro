@@ -1,0 +1,131 @@
+---
+import Site from "../../layouts/Site.astro";
+import { Image, getImage } from "astro:assets";
+import { projects, poster, still, cutSrc, loop, type Project } from "../../data/work";
+import { bn } from "../../lib/bn";
+import Player from "../../components/Player.astro";
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, i } }));
+}
+const { p, i } = Astro.props as { p: Project; i: number };
+const next = projects[(i + 1) % projects.length];
+const prev = projects[(i - 1 + projects.length) % projects.length];
+const posterImg = await getImage({ src: poster(p), width: 1600, format: "webp", quality: 78 });
+const service = p.kind === "Spotify Canvas" ? "canvas" : p.kind === "Line-art lyric video" ? "line_art" : "animated_mv";
+---
+<Site title={p.title} description={`${p.title}: ${p.kind.toLowerCase()} by Studio Srabon. ${p.song}`} rain={0.12} image={posterImg.src}>
+  <article class="case">
+    <header class="case-head wrap">
+      <p class="chapter"><span lang="bn">{bn(i + 1, 2)}</span><span class="label">Work · {p.kind}</span></p>
+      <h1 class="display h1" data-reveal>{p.title}</h1>
+      <dl class="facts" data-fade>
+        <div><dt class="label">Look</dt><dd>{p.look}</dd></div>
+        <div><dt class="label">Style</dt><dd><a href={`/work?look=${encodeURIComponent(p.style)}`}>{p.style}</a></dd></div>
+        <div><dt class="label">Length</dt><dd class="mono">{p.length}</dd></div>
+        <div><dt class="label">For</dt><dd>An independent artist</dd></div>
+      </dl>
+    </header>
+
+    <section class="player wrap" data-fade>
+      {p.vertical ? (
+        <div class="phone">
+          <video src={loop(p)} poster={posterImg.src} muted loop playsinline autoplay aria-label={`${p.title}, ${p.alts[0]}`}></video>
+        </div>
+      ) : (
+        <Player src={cutSrc(p)} poster={posterImg.src} label={`${p.title}: an excerpt with the song's own audio`} />
+      )}
+    </section>
+
+    <section class="story wrap section">
+      <div class="story-song">
+        <span class="label">The song</span>
+        <p class="display song-line" data-reveal>{p.song}</p>
+      </div>
+      <div class="story-idea body">
+        <span class="label">The idea</span>
+        <p data-fade>{p.idea}</p>
+      </div>
+    </section>
+
+    <section class="stills wrap" aria-label="Stills">
+      {([1, 2, 3] as const).map((n) => (
+        <figure class:list={["still", `s${n}`, { vert: p.vertical }]} data-fade={(n - 1) * 0.1}>
+          <div class="frame"><Image src={still(p, n)} alt={p.alts[n]} widths={[640, 960, 1280, 1600]} sizes={n === 1 ? "(max-width: 860px) 100vw, 64vw" : "(max-width: 860px) 100vw, 34vw"} /></div>
+        </figure>
+      ))}
+    </section>
+
+    <section class="part wrap section">
+      <div>
+        <span class="label">My part</span>
+        <ul class="roles">{p.role.map((r) => <li class="display" data-fade>{r}</li>)}</ul>
+      </div>
+      <div class="part-notes body">
+        {p.credit && <p data-fade><span class="label">Credit</span><br />{p.credit}</p>}
+        {p.extra && <p data-fade><span class="label">After</span><br />{p.extra}</p>}
+        <a class="pill book" href={`/book?service=${service}&ref=${p.slug}`} data-magnetic>Want one like this? <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <nav class="next wrap" aria-label="More work">
+      <a class="prev-link label" href={`/work/${prev.slug}`}>← {prev.title}</a>
+      <a class="next-link" href={`/work/${next.slug}`} data-follow="Next">
+        <span class="label">Next</span>
+        <span class="display next-title">{next.title}</span>
+        <span class="next-img"><Image src={poster(next)} alt="" widths={[480, 960]} sizes="30vw" /></span>
+      </a>
+    </nav>
+  </article>
+</Site>
+
+<style>
+  .case-head { padding-top: calc(var(--header-h) + clamp(48px, 10vh, 110px)); padding-bottom: clamp(36px, 6vh, 64px); }
+  .case-head .h1 { margin: 20px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: clamp(36px, 6vh, 56px) 0 0; padding-top: 22px; border-top: 1px solid var(--mist-line); }
+  .facts dd { margin: 10px 0 0; font-size: 16px; color: var(--mist); }
+  .facts a { color: inherit; text-decoration-color: var(--mist-line); text-underline-offset: 4px; }
+  .phone { width: min(480px, 84vw); margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: var(--storm); box-shadow: 0 40px 120px -40px rgba(0,0,0,.8); }
+  .phone video { width: 100%; height: 100%; object-fit: cover; }
+  .story { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px clamp(40px, 6vw, 110px); align-items: start; }
+  .song-line { margin: 18px 0 0; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.08; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
+  .story-idea p { margin: 18px 0 0; font-size: 18px; line-height: 1.65; }
+  .stills { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .still { margin: 0; }
+  .still .frame { aspect-ratio: 16 / 9; }
+  .s1 { grid-column: 1 / span 8; grid-row: span 2; }
+  .s1 .frame { aspect-ratio: auto; height: 100%; }
+  .s2, .s3 { grid-column: 9 / span 4; }
+  .still.vert .frame { aspect-ratio: 3 / 4; height: auto; }
+  .still.vert { grid-column: span 4; grid-row: auto; }
+  .part { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px clamp(40px, 6vw, 110px); }
+  .roles { list-style: none; padding: 0; margin: 18px 0 0; }
+  .roles li { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.15; padding: 14px 0; border-bottom: 1px solid var(--mist-line); }
+  .part-notes { display: grid; align-content: start; gap: 22px; padding-top: 34px; }
+  .part-notes p { margin: 0; }
+  .part-notes .pill { justify-self: start; margin-top: 8px; }
+  .next { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-block: clamp(64px, 10vh, 110px); border-top: 1px solid var(--mist-line); }
+  .prev-link { text-decoration: none; color: var(--mist-3); }
+  .prev-link:hover { color: var(--mist); }
+  .next-link { position: relative; display: grid; justify-items: end; gap: 10px; text-decoration: none; color: var(--mist); }
+  .next-title { font-size: clamp(44px, 7vw, 120px); line-height: .95; transition: color .5s var(--ease); }
+  .next-link:hover .next-title { color: var(--marigold); }
+  .next-img { position: absolute; right: 0; bottom: 100%; width: min(320px, 28vw); aspect-ratio: 16 / 9; overflow: hidden; opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .7s var(--ease); pointer-events: none; }
+  .next-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .next-link:hover .next-img { opacity: 1; transform: translateY(-12px); }
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .story, .part { grid-template-columns: 1fr; }
+    .stills { grid-template-columns: 1fr; }
+    .s1, .s2, .s3, .still.vert { grid-column: 1; grid-row: auto; }
+    .s1 .frame { aspect-ratio: 16 / 9; height: auto; }
+    .still.vert .frame { aspect-ratio: 3 / 4; }
+    .next { flex-direction: column-reverse; align-items: flex-start; }
+    .next-link { justify-items: start; }
+  }
+</style>
+
+<script>
+  import { initFollower } from "../../scripts/ripple";
+  initFollower();
+</script>

@@ -1,0 +1,258 @@
+---
+import Site from "../layouts/Site.astro";
+import Player from "../components/Player.astro";
+import Faq from "../components/Faq.astro";
+import { Image, getImage } from "astro:assets";
+import { bySlug, poster, still, loop, cutSrc } from "../data/work";
+import { getFaq } from "../lib/api";
+import { fallbackFaq } from "../data/faq";
+
+const hero = bySlug("neon-drive");
+const heroPoster = await getImage({ src: poster(hero), width: 1600, format: "webp", quality: 78 });
+
+const services = [
+  {
+    key: "line_art", n: "ক", name: "Line-art lyric video", from: 50, slug: "end-of-the-sky",
+    text: "Clean line drawings that draw themselves on, hold and fade, one scene for each part of your song, with your lyrics timed to your voice.",
+    tiers: [["Teaser", "Up to 60 s, 3 scenes", "$50"], ["Full song", "Up to 4 min, a drawing per section", "$150"], ["Story + reel", "Custom scenes, accent colour, 9:16 reel", "$350"]],
+  },
+  {
+    key: "animated_mv", n: "খ", name: "Animated music video", from: 250, slug: "paper-snow",
+    text: "Painted worlds, characters and camera moves that follow the story in your lyrics, from a single illustrated world to a paper-cut 3D one.",
+    tiers: [["Illustrated", "Full song, a scene per section, camera motion", "$250"], ["Story", "Your characters across the song, animatic first", "$500"], ["Paper 3D / hybrid", "A world the camera flies through, plus a 9:16 reel", "from $900"]],
+  },
+  {
+    key: "canvas", n: "গ", name: "Spotify Canvas", from: 40, slug: "watercolour-bloom", vertical: true,
+    text: "An 8-second vertical loop that plays beside your song on Spotify, cut from your video or made new from your cover.",
+    tiers: [["From your video", "A loop cut from the finished video", "$40"], ["New scene", "A custom loop made for the Canvas", "$80"], ["Pack of three", "Three loops for a single or an EP", "$150"]],
+  },
+];
+const sv = await Promise.all(services.map(async (s) => ({ ...s, poster: (await getImage({ src: poster(bySlug(s.slug)), width: 960, format: "webp", quality: 70 })).src })));
+
+const looks = [
+  { name: "Line", slug: "neon-drive", text: "White line on black, neon, or pencil on a warm ground. Drawings that move with the beat." },
+  { name: "Illustrated", slug: "watercolour-morning", text: "Watercolour, flat colour or soft night light. A painted scene for every section." },
+  { name: "Paper 3D", slug: "paper-snow", text: "A paper-cut world in layers, with a camera that flies through it." },
+  { name: "Hybrid", slug: "aurora-room", text: "Illustration and motion graphics together, for songs that change worlds halfway." },
+  { name: "Canvas", slug: "watercolour-bloom", text: "Short loops for Spotify, made to repeat without a seam." },
+];
+const lk = await Promise.all(looks.map(async (l) => ({ ...l, poster: (await getImage({ src: poster(bySlug(l.slug)), width: 960, format: "webp", quality: 70 })).src })));
+
+const kit = bySlug("take-the-reins");
+const apiFaq = await getFaq("music_videos");
+const faq = apiFaq.length ? apiFaq : fallbackFaq.filter((f) => f.group === "music_videos");
+---
+<Site title="Music videos" description="Line-art lyric videos from $50, animated music videos from $250 and Spotify Canvas loops from $40, made for independent artists." rain={0.2}>
+  <header class="mv-head wrap">
+    <p class="chapter"><span lang="bn">ক</span><span class="label">Music videos</span></p>
+    <h1 class="display h1" data-reveal>Your song, understood. <em class="hot">Then animated.</em></h1>
+    <div class="mv-intro">
+      <p class="lede" data-fade>I read your lyrics, listen for the story underneath, and build a world that only fits your song. You see every step before I take the next one.</p>
+      <a class="pill book" href="/book?service=line_art" data-magnetic>Start a brief <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <section class="wrap" data-fade>
+    <Player src={cutSrc(hero)} poster={heroPoster.src} label="Neon Drive: an excerpt of a line-art lyric video with the song's own audio" note="Neon Drive · line art cut to the beat" />
+  </section>
+
+  <!-- services -->
+  <section class="section wrap" aria-labelledby="svc-h">
+    <div class="sec-head">
+      <p class="chapter"><span class="label">What I make</span></p>
+      <h2 class="display h2" id="svc-h" data-reveal>Three ways <em>in.</em></h2>
+    </div>
+    <div class="svc">
+      {sv.map((s) => (
+        <article class="svc-card" data-fade>
+          <div class:list={["svc-media", { vertical: s.vertical }]} style={s.vertical ? `--bg:url(${s.poster})` : undefined}>
+            <video muted loop playsinline preload="none" poster={s.poster} data-src={loop(bySlug(s.slug))} aria-hidden="true" tabindex="-1"></video>
+          </div>
+          <div class="svc-body">
+            <span class="svc-n" lang="bn">{s.n}</span>
+            <h3 class="display svc-name">{s.name}</h3>
+            <p class="svc-from"><span class="label">From</span> <span class="display">${s.from}</span></p>
+            <p class="svc-text">{s.text}</p>
+            <ul class="tiers">
+              {s.tiers.map(([t, d, pr]) => <li><span class="t">{t}</span><span class="d">{d}</span><span class="pr mono">{pr}</span></li>)}
+            </ul>
+            <a class="pill" href={`/book?service=${s.key}`}>Book this <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="svc-note label" data-fade>Prices in US dollars · bigger stories get their own quote</p>
+  </section>
+
+  <!-- looks -->
+  <section class="section looks-sec" aria-labelledby="looks-h">
+    <div class="sec-head wrap">
+      <p class="chapter"><span class="label">The looks</span></p>
+      <h2 class="display h2" id="looks-h" data-reveal>Pick a look, <em>or let the song pick.</em></h2>
+    </div>
+    <div class="looks wrap" data-looks>
+      <ol class="look-list">
+        {lk.map((l, i) => (
+          <li>
+            <a class:list={["look", { on: i === 0 }]} href={`/work?look=${encodeURIComponent(l.name)}`} data-look={i}>
+              <span class="look-n mono">0{i + 1}</span>
+              <span class="display look-name">{l.name}</span>
+              <span class="look-text">{l.text}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="look-view" aria-hidden="true" style={`--bg:url(${lk.find((l) => l.slug === "watercolour-bloom")!.poster})`}>
+        {lk.map((l, i) => (
+          <video class:list={{ on: i === 0, vertical: l.slug === "watercolour-bloom" }} muted loop playsinline preload="none" poster={l.poster} data-src={loop(bySlug(l.slug))} data-lv={i} tabindex="-1"></video>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- how -->
+  <section class="section wrap how" aria-labelledby="how-h">
+    <div class="sec-head">
+      <p class="chapter"><span class="label">How it works</span></p>
+      <h2 class="display h2" id="how-h" data-reveal>Checkpoints, <em>in writing.</em></h2>
+    </div>
+    <ol class="how-steps">
+      <li data-fade><span class="mono">01</span><h3 class="display">Brief</h3><p>The story, the feeling at the last chorus, two or three references, and what it must never be.</p></li>
+      <li data-fade="0.08"><span class="mono">02</span><h3 class="display">Style frame</h3><p>One finished frame of the look. Nothing moves until you approve it.</p></li>
+      <li data-fade="0.16"><span class="mono">03</span><h3 class="display">Animatic</h3><p>The story timed to your song, in rough, for animated videos.</p></li>
+      <li data-fade="0.24"><span class="mono">04</span><h3 class="display">Final</h3><p>Synced to your music, delivered in 16:9, with a 9:16 reel if you want one.</p></li>
+    </ol>
+    <p class="how-note" data-fade>If I change something from your brief, I tell you why.</p>
+  </section>
+
+  <!-- kit -->
+  <section class="section kit wrap" aria-labelledby="kit-h">
+    <div class="kit-text">
+      <p class="chapter"><span class="label">Releasing more songs?</span></p>
+      <h2 class="display h2" id="kit-h" data-reveal>One world for <em>the whole EP.</em></h2>
+      <p class="lede" data-fade>I keep your style kit: palette, characters, line and type. The next video matches the last one and arrives faster. Add a Spotify Canvas and a 9:16 reel for every single.</p>
+    </div>
+    <div class="kit-stills" data-fade>
+      {([1, 2, 3] as const).map((n) => <div class="frame"><Image src={still(kit, n)} alt={kit.alts[n]} widths={[480, 800]} sizes="(max-width: 860px) 50vw, 24vw" /></div>)}
+      <span class="label kit-cap">Take the Reins · one look across the song</span>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section class="section wrap faq-sec" aria-labelledby="faq-h">
+    <div class="sec-head">
+      <p class="chapter"><span class="label">Questions</span></p>
+      <h2 class="display h2" id="faq-h" data-reveal>Before you <em>ask.</em></h2>
+    </div>
+    <Faq items={faq} />
+    <p class="faq-more"><a href="/faq">All questions, privacy and terms →</a></p>
+  </section>
+
+  <section class="mv-cta wrap">
+    <h2 class="display h2" data-reveal>Send me your song.</h2>
+    <a class="pill book" href="/book" data-magnetic="0.4">Start a brief <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Site>
+
+<style>
+  .mv-head { padding-top: calc(var(--header-h) + clamp(48px, 10vh, 110px)); padding-bottom: clamp(40px, 7vh, 72px); }
+  .mv-head .h1 { margin: 20px 0 0; max-width: 13ch; }
+  .mv-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; flex-wrap: wrap; margin-top: clamp(28px, 4vh, 44px); }
+  .mv-intro .lede { margin: 0; }
+  .sec-head { margin-bottom: clamp(40px, 7vh, 72px); }
+  .sec-head .h2 { margin: 18px 0 0; }
+
+  .svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .svc-card { display: flex; flex-direction: column; background: var(--storm); }
+  .svc-media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--night-deep); }
+  .svc-media video { width: 100%; height: 100%; object-fit: cover; }
+  .svc-media { position: relative; }
+  .svc-media.vertical::before, .look-view::before { content: ""; position: absolute; inset: -40px; background: var(--bg) center / cover; filter: blur(26px) brightness(0.5) saturate(1.2); opacity: 0; transition: opacity .6s var(--ease); }
+  .svc-media.vertical::before, .look-view:has(video.vertical.on)::before { opacity: 1; }
+  .svc-media video { position: relative; }
+  .svc-media.vertical video { object-fit: contain; }
+  .svc-body { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 2.4vw, 34px); flex: 1; }
+  .svc-n { font-size: 20px; color: var(--marigold); }
+  .svc-name { margin: 0; font-size: clamp(28px, 2.4vw, 38px); line-height: 1.05; }
+  .svc-from { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+  .svc-from .display { font-size: 44px; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
+  .svc-text { margin: 0; color: var(--mist-2); font-size: 15.5px; }
+  .tiers { list-style: none; margin: 6px 0 10px; padding: 0; border-top: 1px solid var(--mist-line); flex: 1; }
+  .tiers li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--mist-line); }
+  .tiers .t { font-weight: 600; font-size: 15px; }
+  .tiers .d { grid-row: 2; color: var(--mist-3); font-size: 13.5px; }
+  .tiers .pr { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 14px; color: var(--mist); }
+  .svc-body .pill { align-self: flex-start; }
+  .svc-note { margin: 22px 0 0; color: var(--mist-3); }
+
+  .looks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
+  .look-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mist-line); }
+  .look { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; row-gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--mist-line); text-decoration: none; color: var(--mist-3); transition: color .4s var(--ease); }
+  .look-n { font-size: 12px; padding-top: 12px; }
+  .look-name { font-size: clamp(34px, 3.4vw, 56px); line-height: 1; transition: transform .6s var(--ease); }
+  .look-text { grid-column: 2; font-size: 15px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .6s var(--ease), opacity .5s var(--ease); }
+  .look.on { color: var(--mist); }
+  .look.on .look-name { transform: translateX(8px); }
+  .look.on .look-text { max-height: 80px; opacity: 1; color: var(--mist-2); }
+  .look-view { position: sticky; top: calc(var(--header-h) + 24px); aspect-ratio: 16 / 9; background: var(--storm); overflow: hidden; }
+  .look-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .6s var(--ease), transform 1.2s var(--ease); }
+  .look-view video.vertical { object-fit: contain; }
+  .look-view video.on { opacity: 1; transform: none; }
+
+  .how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .how-steps li { padding-top: 22px; border-top: 1px solid var(--mist); }
+  .how-steps .mono { font-size: 12px; color: var(--marigold); }
+  .how-steps h3 { margin: 12px 0 10px; font-size: clamp(26px, 2.2vw, 34px); }
+  .how-steps p { margin: 0; color: var(--mist-2); font-size: 15.5px; }
+  .how-note { margin: 40px 0 0; font-family: var(--display); font-style: italic; font-size: clamp(22px, 2vw, 30px); color: var(--mist-2); font-variation-settings: "opsz" 144, "SOFT" 100; }
+
+  .kit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+  .kit-text .h2 { margin: 18px 0 24px; }
+  .kit-stills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kit-stills .frame { aspect-ratio: 16 / 9; }
+  .kit-stills .frame:first-child { grid-column: 1 / -1; }
+  .kit-cap { grid-column: 1 / -1; margin-top: 4px; }
+
+  .faq-more { margin: 28px 0 0; }
+  .faq-more a { color: var(--mist-2); }
+  .mv-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(80px, 14vh, 160px); border-top: 1px solid var(--mist-line); }
+  .mv-cta .h2 { margin: 0; }
+
+  @media (max-width: 1000px) {
+    .svc { grid-template-columns: 1fr; }
+    .svc-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); }
+    .svc-media { aspect-ratio: auto; min-height: 100%; }
+  }
+  @media (max-width: 860px) {
+    .looks, .kit { grid-template-columns: 1fr; }
+    .look-view { display: none; }
+    .look { color: var(--mist); }
+    .look-text { max-height: none; opacity: 1; color: var(--mist-2); }
+    .look.on .look-name { transform: none; }
+    .how-steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+    .svc-card { display: flex; flex-direction: column; }
+    .svc-media { aspect-ratio: 16 / 10; min-height: 0; }
+  }
+</style>
+
+<script>
+  import { coarse, reduce } from "srabon-ui/js/motion.js";
+  const load = (v: HTMLVideoElement) => { if (!v.src) v.src = v.dataset.src!; v.play().catch(() => {}); };
+  // service loops play while on screen
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? load(v) : v.pause(); }), { threshold: 0.4 });
+  document.querySelectorAll<HTMLVideoElement>(".svc-media video").forEach((v) => io.observe(v));
+  // looks: hover or focus a row to change the preview
+  const rows = document.querySelectorAll<HTMLElement>("[data-look]");
+  const views = document.querySelectorAll<HTMLVideoElement>("[data-lv]");
+  let cur = 0;
+  const show = (i: number) => {
+    if (i === cur && views[i].src) return;
+    cur = i;
+    rows.forEach((r, j) => r.classList.toggle("on", j === i));
+    views.forEach((v, j) => { v.classList.toggle("on", j === i); j === i ? load(v) : v.pause(); });
+  };
+  rows.forEach((r) => { r.addEventListener("pointerenter", () => show(+r.dataset.look!)); r.addEventListener("focus", () => show(+r.dataset.look!)); });
+  const lv = document.querySelector(".look-view")!;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) load(views[cur]); else views[cur].pause(); }, { threshold: 0.3 }).observe(lv);
+  void coarse; void reduce;
+</script>

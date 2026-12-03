@@ -1,0 +1,25 @@
+---
+import Site from "../layouts/Site.astro";
+---
+<Site title="Lost in the rain" rain={0.85} noindex>
+  <section class="lost wrap">
+    <p class="bn" lang="bn" aria-hidden="true">৪০৪</p>
+    <div class="lost-in">
+      <p class="chapter"><span class="label">Page not found</span></p>
+      <h1 class="display h1" data-reveal>Lost in <em class="hot">the rain.</em></h1>
+      <p class="lede" data-fade>This page washed away, or never was. Here's the way back.</p>
+      <div class="links" data-fade>
+        <a class="pill solid" href="/">Home</a>
+        <a class="pill" href="/work">Work</a>
+        <a class="pill book" href="/book">Book a video</a>
+      </div>
+    </div>
+  </section>
+</Site>
+<style>
+  .lost { position: relative; min-height: 100svh; display: grid; align-items: end; padding-top: var(--header-h); padding-bottom: clamp(64px, 12vh, 140px); overflow: hidden; }
+  .bn { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-58%); margin: 0; font-size: clamp(160px, 30vw, 520px); line-height: 1; color: var(--storm); }
+  .lost-in { position: relative; }
+  .lost .h1 { margin: 20px 0 24px; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+</style>

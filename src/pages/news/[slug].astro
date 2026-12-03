@@ -1,0 +1,45 @@
+---
+import Site from "../../layouts/Site.astro";
+import { marked } from "marked";
+import { getNews, dateLong, type News } from "../../lib/api";
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((p, i) => ({ params: { slug: p.slug }, props: { p, older: posts[i + 1] ?? null } }));
+}
+const { p, older } = Astro.props as { p: News; older: News | null };
+// news is written by staff in the admin; raw HTML in the Markdown is escaped anyway
+const renderer = new marked.Renderer();
+renderer.html = ({ text }) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const html = await marked.parse(p.body, { renderer });
+---
+<Site title={p.title} description={p.summary || p.title} rain={0.1}>
+  <article class="post wrap">
+    <header>
+      <a class="label back" href="/news">← News</a>
+      <time class="label" datetime={p.published_at}>{dateLong(p.published_at)}</time>
+      <h1 class="display post-title" data-reveal>{p.title}</h1>
+      {p.summary && <p class="lede">{p.summary}</p>}
+    </header>
+    <div class="prose" set:html={html} />
+    <footer class="post-foot">
+      {older ? <a href={`/news/${older.slug}`} class="older"><span class="label">Older</span><span class="display">{older.title}</span></a> : <span />}
+      <a class="pill book" href="/book">Book a video</a>
+    </footer>
+  </article>
+</Site>
+<style>
+  .post { max-width: 980px; margin: 0 auto; padding-top: calc(var(--header-h) + clamp(48px, 10vh, 110px)); padding-bottom: clamp(100px, 16vh, 180px); }
+  header { display: grid; gap: 18px; padding-bottom: 40px; border-bottom: 1px solid var(--mist-line); }
+  .back { text-decoration: none; color: var(--mist-3); }
+  .post-title { margin: 0; font-size: clamp(44px, 6vw, 96px); }
+  .lede { margin: 0; }
+  .prose { padding-top: 36px; font-size: 18.5px; line-height: 1.75; color: var(--mist-2); max-width: 40em; }
+  .prose :global(h2), .prose :global(h3) { font-family: var(--display); color: var(--mist); font-weight: 380; line-height: 1.1; margin: 1.6em 0 .5em; }
+  .prose :global(h2) { font-size: 36px; } .prose :global(h3) { font-size: 26px; }
+  .prose :global(a) { color: var(--mist); text-decoration-color: var(--marigold); text-underline-offset: 4px; }
+  .prose :global(img) { margin: 1.5em 0; }
+  .prose :global(blockquote) { margin: 1.5em 0; padding-left: 22px; border-left: 1px solid var(--marigold); font-family: var(--display); font-style: italic; font-size: 24px; color: var(--mist); }
+  .post-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--mist-line); }
+  .older { display: grid; gap: 8px; text-decoration: none; color: var(--mist); }
+  .older .display { font-size: 26px; }
+</style>

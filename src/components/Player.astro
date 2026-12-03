@@ -1,0 +1,60 @@
+---
+// 16:9 player: plays silently in view; the button restarts it with sound and ducks the rain.
+interface Props { src: string; poster: string; label: string; note?: string }
+const { src, poster, label, note = "An excerpt, with the song's own music" } = Astro.props;
+---
+<div class="screen" data-player>
+  <video src={src} poster={poster} muted loop playsinline preload="metadata" data-video aria-label={label}></video>
+  <button class="play" type="button" data-play aria-label="Play with sound">
+    <span class="play-dot" aria-hidden="true">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+      <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" /></svg>
+    </span>
+    <span class="label" data-play-label>Play with sound</span>
+  </button>
+  {note && <span class="screen-note label">{note}</span>}
+</div>
+
+<style>
+  .screen { position: relative; aspect-ratio: 16 / 9; background: var(--storm); overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; left: clamp(16px, 2.4vw, 36px); bottom: clamp(16px, 2.4vw, 36px); display: inline-flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--mist); transition: opacity .5s var(--ease); }
+  .play-dot { width: 72px; height: 72px; border-radius: 50%; background: var(--mist); display: grid; place-items: center; transition: transform .5s var(--ease); }
+  .play-dot svg { grid-area: 1 / 1; width: 24px; height: 24px; fill: var(--night); }
+  .i-play { margin-left: 3px; }
+  .i-mute, .screen.playing .i-play { display: none; }
+  .screen.playing .i-mute { display: block; }
+  .play:hover .play-dot { transform: scale(1.08); }
+  .play .label { color: var(--mist); text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+  .screen.playing .play { opacity: 0; }
+  .screen.playing:hover .play, .screen.playing .play:focus-visible { opacity: 1; }
+  .screen-note { position: absolute; right: clamp(16px, 2.4vw, 36px); bottom: clamp(16px, 2.4vw, 36px); color: var(--mist-2); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+  @media (max-width: 860px) {
+    .play-dot { width: 56px; height: 56px; }
+    .screen-note { display: none; }
+    .screen.playing .play { opacity: 0.85; }
+  }
+</style>
+
+<script>
+  import { duck } from "../scripts/sound";
+  document.querySelectorAll<HTMLElement>("[data-player]").forEach((box) => {
+    const v = box.querySelector<HTMLVideoElement>("[data-video]")!;
+    const btn = box.querySelector<HTMLButtonElement>("[data-play]")!;
+    const label = box.querySelector("[data-play-label]")!;
+    const set = (on: boolean) => {
+      box.classList.toggle("playing", on);
+      label.textContent = on ? "Mute" : "Play with sound";
+      btn.setAttribute("aria-label", on ? "Mute" : "Play with sound");
+      duck(on);
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (v.paused) v.play().catch(() => {}); }
+      else { v.pause(); if (!v.muted) { v.muted = true; set(false); } }
+    }, { threshold: 0.35 }).observe(box);
+    btn.addEventListener("click", () => {
+      if (!v.muted) { v.muted = true; set(false); return; }
+      v.currentTime = 0; v.muted = false; v.play().catch(() => {}); set(true);
+    });
+  });
+</script>

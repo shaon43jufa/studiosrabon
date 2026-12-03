@@ -1,0 +1,66 @@
+---
+import Site from "../../layouts/Site.astro";
+import PageHead from "../../components/PageHead.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import { projects, styles } from "../../data/work";
+const counts = Object.fromEntries(styles.map((s) => [s, projects.filter((p) => p.style === s).length]));
+---
+<Site title="Work" description="Animated music videos, line-art lyric videos and Spotify Canvas loops made by Studio Srabon." rain={0.18}>
+  <PageHead n="২.৫" label="Work" title="Every song, <em>its own world.</em>" lede="Twelve pieces made for independent artists. Filter by look, open one to hear it.">
+  </PageHead>
+  <nav class="filters wrap" aria-label="Filter by look" data-filters>
+    <button type="button" class="chip on" data-f="all" aria-pressed="true">All <span>{projects.length}</span></button>
+    {styles.map((s) => <button type="button" class="chip" data-f={s} aria-pressed="false">{s} <span>{counts[s]}</span></button>)}
+  </nav>
+  <section class="grid wrap" data-grid data-sel>
+    {projects.map((p, i) => (
+      <div class:list={["cell", { tall: p.vertical }]} data-style={p.style}>
+        <WorkCard p={p} index={i + 1} sizes="(max-width: 860px) 100vw, 46vw" eager={i < 2} />
+      </div>
+    ))}
+  </section>
+  <section class="work-cta wrap section">
+    <p class="display h3">Your song could be <em class="hot">the next one.</em></p>
+    <a class="pill book" href="/book" data-magnetic>Start a brief <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Site>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 40px; }
+  .chip { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--mist-line); background: var(--night); cursor: pointer; font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist-2); transition: all .4s var(--ease); }
+  .chip span { color: var(--mist-3); margin-left: 6px; }
+  .chip:hover { border-color: var(--mist); color: var(--mist); }
+  .chip.on { background: var(--mist); color: var(--night); border-color: var(--mist); }
+  .chip.on span { color: rgba(14,22,38,.55); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 7vh, 80px) clamp(20px, 3vw, 48px); }
+  .cell { transition: opacity .5s var(--ease); }
+  .cell:nth-child(even) { transform: translateY(clamp(40px, 8vh, 110px)); }
+  .grid.filtered .cell { transform: none; }
+  .cell.hide { display: none; }
+  .work-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: clamp(80px, 12vh, 140px); border-top: 1px solid var(--mist-line); }
+  .work-cta .h3 { margin: 0; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .cell:nth-child(even) { transform: none; }
+    .filters { overflow-x: auto; flex-wrap: nowrap; margin-inline: 0; scrollbar-width: none; }
+    .chip { flex: none; }
+  }
+</style>
+
+<script>
+  import { initWorkCards } from "../../scripts/ripple";
+  import { ScrollTrigger } from "srabon-ui/js/motion.js";
+  initWorkCards(document.querySelector("[data-grid]")!);
+  const grid = document.querySelector<HTMLElement>("[data-grid]")!;
+  const chips = document.querySelectorAll<HTMLButtonElement>("[data-f]");
+  function apply(f: string) {
+    chips.forEach((c) => { const on = c.dataset.f === f; c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); });
+    grid.classList.toggle("filtered", f !== "all");
+    grid.querySelectorAll<HTMLElement>(".cell").forEach((c) => c.classList.toggle("hide", f !== "all" && c.dataset.style !== f));
+    ScrollTrigger.refresh();
+    const u = new URL(location.href); f === "all" ? u.searchParams.delete("look") : u.searchParams.set("look", f); history.replaceState(null, "", u);
+  }
+  chips.forEach((c) => c.addEventListener("click", () => apply(c.dataset.f!)));
+  const start = new URL(location.href).searchParams.get("look");
+  if (start) apply(start);
+</script>

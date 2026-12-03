@@ -1,0 +1,84 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHead from "../components/PageHead.astro";
+import Faq from "../components/Faq.astro";
+import { getFaq, getSettings, type Faq as FaqT } from "../lib/api";
+import { fallbackFaq } from "../data/faq";
+
+const s = await getSettings();
+const api = await getFaq();
+const pick = (g: string) => {
+  const live = api.filter((f) => f.group === g);
+  return live.length ? live : fallbackFaq.filter((f) => f.group === g);
+};
+const groups: { id: string; title: string; items: FaqT[] }[] = [
+  { id: "general", title: "Working together", items: pick("general") },
+  { id: "music-videos", title: "Music videos", items: pick("music_videos") },
+].filter((g) => g.items.length);
+
+// Privacy and terms: from the admin if written there, otherwise these defaults.
+// The terms carry over the studio's published policy from the old site (deposit, portfolio, NDA, archive).
+const privacy = api.filter((f) => f.group === "privacy");
+const terms = api.filter((f) => f.group === "terms");
+---
+<Site title="FAQ, privacy and terms" description="Answers about briefs, revisions, ownership and timing, plus Studio Srabon's privacy note and terms." rain={0.12}>
+  <PageHead label="FAQ" title="Questions, <em>answered.</em>" lede="How a project runs, what you own, and what happens to your details.">
+    <nav class="toc" aria-label="On this page">
+      {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+      <a href="#privacy">Privacy</a><a href="#terms">Terms</a>
+    </nav>
+  </PageHead>
+
+  {groups.map((g) => (
+    <section class="grp wrap" id={g.id}>
+      <h2 class="label grp-h">{g.title}</h2>
+      <Faq items={g.items} />
+    </section>
+  ))}
+
+  <section class="grp wrap legal" id="privacy">
+    <h2 class="label grp-h">Privacy</h2>
+    {privacy.length ? <Faq items={privacy} /> : (
+      <div class="legal-body">
+        <p><strong>What I collect.</strong> Only what you type into the brief form or send by email: your name, email, artist or organisation, and what you tell me about your song.</p>
+        <p><strong>Why.</strong> To reply to your brief and, if we work together, to run the project. Nothing else.</p>
+        <p><strong>Where it lives.</strong> On the studio's own server and in my email. It is never sold or shared, and there is no mailing list.</p>
+        <p><strong>Cookies.</strong> This site sets no tracking or advertising cookies and runs no analytics. Your browser remembers only small settings, like whether the rain sound is on.</p>
+        <p><strong>Your say.</strong> Email <a href={`mailto:${s.contact_email}`}>{s.contact_email}</a> to see, correct or delete what I hold about you.</p>
+      </div>
+    )}
+  </section>
+
+  <section class="grp wrap legal" id="terms">
+    <h2 class="label grp-h">Terms</h2>
+    {terms.length ? <Faq items={terms} /> : (
+      <div class="legal-body">
+        <p><strong>Quotes.</strong> Every project starts with a written quote: what you get, the steps, the dates and the price.</p>
+        <p><strong>Payment.</strong> Projects are usually booked with a 50% deposit. The rest is due when you approve the final video, before the full-resolution files are delivered.</p>
+        <p><strong>Rights.</strong> When the final payment is made, you get full rights to use the video wherever you like. Your music always stays yours. Studio Srabon may show non-confidential excerpts in its reels, portfolio and exhibitions.</p>
+        <p><strong>Confidentiality.</strong> Unreleased songs, scripts and ideas stay private until you release them.</p>
+        <p><strong>Files.</strong> Final videos and project files are kept for at least 90 days after delivery.</p>
+      </div>
+    )}
+  </section>
+
+  <section class="faq-cta wrap">
+    <p class="display h3">Still wondering about something?</p>
+    <a class="pill" href={`mailto:${s.contact_email}`}>Email me</a>
+  </section>
+</Site>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; }
+  .toc a { font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist-2); text-decoration: none; padding: 6px 0; border-bottom: 1px solid var(--mist-line); }
+  .toc a:hover { color: var(--mist); border-color: var(--mist); }
+  .grp { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding-bottom: clamp(64px, 10vh, 110px); scroll-margin-top: calc(var(--header-h) + 20px); }
+  .grp-h { margin: 30px 0 0; }
+  .legal-body { border-top: 1px solid var(--mist-line); padding-top: 26px; max-width: 46em; }
+  .legal-body p { margin: 0 0 18px; color: var(--mist-2); }
+  .legal-body strong { color: var(--mist); font-weight: 600; }
+  .legal-body a { color: var(--mist); }
+  .faq-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(64px, 10vh, 110px); border-top: 1px solid var(--mist-line); }
+  .faq-cta .h3 { margin: 0; }
+  @media (max-width: 860px) { .grp { grid-template-columns: 1fr; gap: 8px; } .grp-h { margin-top: 0; } }
+</style>

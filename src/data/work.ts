@@ -114,10 +114,10 @@ export const projects: Project[] = [
     slug: "taking-it-slow", title: "Taking It Slow", kind: "Line-art lyric video", style: "Line",
     look: "Black line on grey, family scenes", length: "3:43",
     song: "Parents carrying a child home, one slow step at a time.",
-    idea: "Black line drawings for each line of the lyric: a girl with her hands clasped, a mother and father, paints and brushes, and a family walking away together.",
+    idea: "Black line drawings for each line of the lyric: a girl with her hands clasped, paints and brushes, two parents carrying their child home.",
     role: ["Line art for each lyric", "Animation", "Edit"],
     cut: true,
-    alts: ["A line drawing of a family walking hand in hand", "Paints, brushes and an easel", "Two parents sitting apart, looking at each other", "A wreath of flowers"],
+    alts: ["A line drawing of two parents bending over their child", "Paints, brushes and an easel", "Two parents sitting apart, looking at each other", "A wreath of flowers"],
   },
   {
     slug: "a-glowing-star", title: "A Glowing Star", kind: "Animated music video", style: "Illustrated",
@@ -129,13 +129,14 @@ export const projects: Project[] = [
     alts: ["A woman in a violet dress reaches for a glowing star", "A woman sitting on a crescent moon", "A woman on a balcony under the moon", "A woman with wings in a white gown"],
   },
   {
-    slug: "daydream-loop", title: "Daydream Loop", kind: "Spotify Canvas", style: "Canvas",
+    slug: "watercolour-bloom", title: "Watercolour Bloom", kind: "Spotify Canvas", style: "Canvas",
     look: "Watercolour splash, 8 s loop", length: "0:08", vertical: true,
-    song: "A cover that blooms like wet paint.",
-    idea: "The cover art opens in a watercolour splash and loops without a seam, made to play beside the song on Spotify.",
-    role: ["Canvas loop from the cover"],
+    song: "A love song with a warm, hand-painted cover.",
+    idea: "The cover art blooms out of wet watercolour and settles, then loops without a seam, made to play beside the song on Spotify. Shown here cropped, to keep the cover's title and name off this page.",
+    role: ["Canvas loop from the cover art"],
+    extra: "The client asked for a watercolour splash. This is the one that was sent.",
     cut: false,
-    alts: ["A watercolour splash blooming", "Paint spreading", "The loop opening", "The loop closing"],
+    alts: ["A watercolour portrait of a laughing couple, the woman on the man's back", "Paint blooming on a pale ground", "The couple's faces appearing out of the paint", "The portrait almost complete"],
   },
 ];
 

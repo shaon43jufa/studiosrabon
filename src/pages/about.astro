@@ -1,0 +1,104 @@
+---
+import Site from "../layouts/Site.astro";
+import { Image } from "astro:assets";
+import photo from "../assets/about/casual.jpg";
+---
+<Site title="About" description="Studio Srabon is Nasir Uddin Shaon, an animator and fine artist in Dhaka making music videos for independent artists." rain={0.14}>
+  <section class="ab-hero wrap">
+    <figure class="ab-photo" data-fade>
+      <Image src={photo} alt="Nasir Uddin Shaon smiling in front of a painted mural in Dhaka" widths={[480, 800, 1200]} sizes="(max-width: 860px) 100vw, 44vw" loading="eager" />
+      <figcaption class="label">In front of a mural · Dhaka</figcaption>
+    </figure>
+    <div class="ab-intro">
+      <p class="chapter"><span class="label">About</span></p>
+      <h1 class="display h1" data-reveal>Nasir Uddin <em>Shaon</em></h1>
+      <p class="lede" data-fade>Animator and fine artist in Dhaka. Studio Srabon is me, a PC, an iPad, and every song I say yes to.</p>
+      <dl class="ab-facts" data-fade>
+        <div><dt class="label">Trained</dt><dd>BFA and MFA in fine art</dd></div>
+        <div><dt class="label">This year</dt><dd>60+ music and lyric videos</dd></div>
+        <div><dt class="label">Based</dt><dd>Dhaka, GMT+6</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="ab-name section wrap">
+    <p class="ab-bn" lang="bn" aria-hidden="true">শ্রাবণ</p>
+    <div class="ab-name-text">
+      <span class="label">The name</span>
+      <p class="display ab-big" data-reveal><em>Srabon</em> is the heart of the monsoon in the Bangla calendar: the month of long, heavy rain.</p>
+      <p class="lede" data-fade>Rain is how music feels to me. The light after it is what I try to draw.</p>
+    </div>
+  </section>
+
+  <section class="ab-story section wrap">
+    <div class="ab-col">
+      <span class="label">Before the studio</span>
+      <p data-fade>I studied painting and drawing, then spent years making films: editing at an office in Dhaka, travelling to villages for the stories behind development projects, and building 3D short films and product commercials.</p>
+      <p data-fade>Fine art taught me to look. Editing taught me timing. Music videos are where the two meet.</p>
+    </div>
+    <div class="ab-col">
+      <span class="label">How I work</span>
+      <ol class="ab-rules">
+        <li data-fade><span class="mono">01</span><strong>Lyrics first.</strong> Every scene comes from a line in your song, not from a template.</li>
+        <li data-fade><span class="mono">02</span><strong>You see it before it moves.</strong> A style frame, then an animatic, then the final.</li>
+        <li data-fade><span class="mono">03</span><strong>I explain my changes.</strong> If I move away from your brief, I tell you why.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ab-next section wrap">
+    <span class="label">What I'm building</span>
+    <ul class="ab-three">
+      <li data-fade><span class="display">Studio</span><p>Music videos and story films for artists, labels and causes.</p></li>
+      <li data-fade="0.08"><span class="display">Lab</span><p>Tools and experiments, like the moodboards at <a href="https://lab.studiosrabon.com/">lab.studiosrabon.com</a>.</p></li>
+      <li data-fade="0.16"><span class="display">Film</span><p>A short of my own, and one day a feature.</p></li>
+    </ul>
+  </section>
+
+  <section class="ab-cta wrap">
+    <h2 class="display h2" data-reveal>Have a song? <em class="hot">Let's talk.</em></h2>
+    <a class="pill book" href="/book" data-magnetic="0.4">Start a brief <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Site>
+
+<style>
+  .ab-hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 96px); align-items: center; min-height: 100svh; padding-top: calc(var(--header-h) + 24px); padding-bottom: 48px; }
+  .ab-photo { margin: 0; }
+  .ab-photo :global(img) { width: 100%; height: min(calc(100svh - var(--header-h) - 120px), 760px); object-fit: cover; object-position: 50% 35%; }
+  .ab-photo figcaption { margin-top: 12px; color: var(--mist-3); }
+  .ab-intro { padding-bottom: 30px; }
+  .ab-intro .h1 { margin: 20px 0 28px; }
+  .ab-intro .lede { margin: 0; }
+  .ab-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: clamp(32px, 5vh, 56px) 0 0; padding-top: 20px; border-top: 1px solid var(--mist-line); }
+  .ab-facts dd { margin: 8px 0 0; font-size: 15.5px; }
+
+  .ab-name { position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; overflow: hidden; }
+  .ab-bn { margin: 0; font-size: clamp(110px, 17vw, 300px); line-height: 1; color: var(--rain); opacity: 0.85; }
+  .ab-big { margin: 18px 0 24px; font-size: clamp(28px, 2.8vw, 46px); line-height: 1.15; }
+  .ab-big em { color: var(--marigold); }
+
+  .ab-story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); border-top: 1px solid var(--mist-line); }
+  .ab-col p { color: var(--mist-2); font-size: 17.5px; line-height: 1.7; margin: 18px 0 0; max-width: 32em; }
+  .ab-rules { list-style: none; margin: 18px 0 0; padding: 0; }
+  .ab-rules li { padding: 18px 0; border-bottom: 1px solid var(--mist-line); color: var(--mist-2); display: grid; grid-template-columns: 40px 1fr; }
+  .ab-rules .mono { color: var(--marigold); font-size: 12px; padding-top: 4px; grid-row: span 2; }
+  .ab-rules strong { color: var(--mist); font-weight: 600; }
+
+  .ab-three { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 48px); }
+  .ab-three li { border-top: 1px solid var(--mist); padding-top: 22px; }
+  .ab-three .display { font-size: clamp(40px, 4.4vw, 72px); line-height: 1; }
+  .ab-three p { color: var(--mist-2); margin: 14px 0 0; }
+  .ab-three a { color: var(--mist); }
+
+  .ab-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(80px, 14vh, 150px); border-top: 1px solid var(--mist-line); }
+  .ab-cta .h2 { margin: 0; }
+
+  @media (max-width: 860px) {
+    .ab-hero, .ab-name, .ab-story { grid-template-columns: 1fr; }
+    .ab-hero { min-height: 0; }
+    .ab-photo :global(img) { height: auto; aspect-ratio: 4 / 5; }
+    .ab-facts { grid-template-columns: 1fr 1fr; }
+    .ab-three { grid-template-columns: 1fr; gap: 32px; }
+    .ab-bn { font-size: 34vw; }
+  }
+</style>

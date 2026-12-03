@@ -1,0 +1,36 @@
+# Builds the Astro site and publishes it to GitHub Pages.
+# One-time setup (when you are ready to switch): repo Settings → Pages → Source: "GitHub Actions".
+# srabon-ui is a sibling repo, so it is checked out next to this one (the package.json points to file:../srabon-ui).
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}        # "Run workflow" button: rebuild after posting news in the admin
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: site }
+      - uses: actions/checkout@v4
+        with: { repository: shaon43jufa/srabon-ui, ref: main, path: srabon-ui }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: srabon-ui
+      - run: npm ci && npm run build
+        working-directory: site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site/dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

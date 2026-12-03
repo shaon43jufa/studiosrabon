@@ -1,0 +1,273 @@
+---
+import Site from "../layouts/Site.astro";
+import { API, getSettings } from "../lib/api";
+
+type Opt = { value: string; label: string };
+let options: { service: Opt[]; budget: Opt[] } = {
+  service: [
+    { value: "line_art", label: "Line-art lyric video" },
+    { value: "animated_mv", label: "Animated music video" },
+    { value: "canvas", label: "Spotify Canvas" },
+    { value: "story", label: "Story / campaign film" },
+    { value: "other", label: "Something else" },
+  ],
+  budget: [
+    { value: "under_250", label: "Under $250" },
+    { value: "250_500", label: "$250–500" },
+    { value: "500_1000", label: "$500–1,000" },
+    { value: "1000_plus", label: "$1,000+" },
+    { value: "unsure", label: "Not sure yet" },
+  ],
+};
+try {
+  const r = await fetch(`${API}/v1/studio/briefs/options/`, { signal: AbortSignal.timeout(2500) });
+  if (r.ok) options = await r.json();
+} catch {}
+const hints: Record<string, string> = {
+  line_art: "from $50", animated_mv: "from $250", canvas: "from $40", story: "for causes and brands", other: "tell me below",
+};
+const s = await getSettings();
+---
+<Site title="Book a video" description="Tell me about your song: a short brief for a music video, lyric video, Spotify Canvas or story film. I reply within 24 hours." rain={0.1}>
+  <section class="bk wrap">
+    <aside class="book-side">
+      <p class="chapter"><span lang="bn">৫</span><span class="label">Your turn</span></p>
+      <h1 class="display h1 book-title" data-reveal>Tell me about <em class="hot">your song.</em></h1>
+      <ol class="book-steps" data-steps>
+        <li class="on"><span lang="bn">১</span>You</li>
+        <li><span lang="bn">২</span>The song</li>
+        <li><span lang="bn">৩</span>Timing</li>
+      </ol>
+      <p class="book-note">{s.booking_open ? (s.booking_note || "Booking now") : (s.booking_note || "Fully booked for now")} · I reply within 24 hours. Prefer email? <a href={`mailto:${s.contact_email}`}>{s.contact_email}</a></p>
+    </aside>
+
+    <div class="book-main">
+      <form class="brief" data-brief novalidate data-api={API}>
+        <!-- spam trap: people never see or fill this -->
+        <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <input type="hidden" name="started_at" />
+        <input type="hidden" name="source_page" />
+
+        <fieldset class="step on" data-step="0">
+          <legend class="sr-only">About you</legend>
+          <p class="display step-h">First, <em>you.</em></p>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name" /><p class="err" data-err="name"></p></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" /><p class="err" data-err="email"></p></div>
+          <div class="field"><label for="f-artist">Artist or organisation <span class="opt">optional</span></label><input id="f-artist" name="artist" maxlength="160" /><p class="err" data-err="artist"></p></div>
+        </fieldset>
+
+        <fieldset class="step" data-step="1">
+          <legend class="sr-only">The song</legend>
+          <p class="display step-h">Now, <em>the song.</em></p>
+          <div class="field">
+            <span class="flabel" id="svc-l">What are we making?</span>
+            <div class="choices" role="radiogroup" aria-labelledby="svc-l">
+              {options.service.map((o, i) => (
+                <label class="choice"><input type="radio" name="service" value={o.value} required checked={i === 0} /><span class="c-name">{o.label}</span><span class="c-hint">{hints[o.value] ?? ""}</span></label>
+              ))}
+            </div>
+            <p class="err" data-err="service"></p>
+          </div>
+          <div class="field"><label for="f-link">Link to the song <span class="opt">optional · SoundCloud, Drive, Dropbox…</span></label><input id="f-link" name="song_link" type="url" placeholder="https://" /><p class="err" data-err="song_link"></p></div>
+          <div class="field"><label for="f-about">What is it about?</label><textarea id="f-about" name="about" required rows="4" maxlength="4000" placeholder="The story or the moment behind the song."></textarea><p class="err" data-err="about"></p></div>
+          <div class="field"><label for="f-feel">What should someone feel at the end? <span class="opt">optional</span></label><textarea id="f-feel" name="feeling" rows="2" maxlength="2000"></textarea><p class="err" data-err="feeling"></p></div>
+          <div class="field"><label for="f-refs">Two or three references you like <span class="opt">optional · links or names</span></label><textarea id="f-refs" name="references" rows="2" maxlength="3000"></textarea><p class="err" data-err="references"></p></div>
+          <div class="field"><label for="f-not">What must it NOT be? <span class="opt">optional</span></label><textarea id="f-not" name="must_not" rows="2" maxlength="2000"></textarea><p class="err" data-err="must_not"></p></div>
+        </fieldset>
+
+        <fieldset class="step" data-step="2">
+          <legend class="sr-only">Timing and budget</legend>
+          <p class="display step-h">Last, <em>timing.</em></p>
+          <div class="field"><label for="f-date">Release date <span class="opt">optional</span></label><input id="f-date" name="release_date" type="date" /><p class="err" data-err="release_date"></p></div>
+          <div class="field">
+            <span class="flabel" id="bud-l">Budget</span>
+            <div class="chips" role="radiogroup" aria-labelledby="bud-l">
+              {options.budget.map((o) => <label class="chip-r"><input type="radio" name="budget" value={o.value} checked={o.value === "unsure"} /><span>{o.label}</span></label>)}
+            </div>
+            <p class="err" data-err="budget"></p>
+          </div>
+          <p class="privacy">I use your details only to reply to this brief. No tracking cookies, no mailing list. <a href="/faq#privacy">Privacy</a></p>
+        </fieldset>
+
+        <p class="err form-err" data-err="form" role="alert"></p>
+        <div class="nav">
+          <button type="button" class="pill" data-back hidden>← Back</button>
+          <button type="button" class="pill solid" data-next>Next <span class="arrow" aria-hidden="true">→</span></button>
+          <button type="submit" class="pill book" data-send hidden>Send the brief <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      </form>
+
+      <div class="thanks" data-thanks hidden tabindex="-1">
+        <p class="label">Brief received</p>
+        <p class="display thanks-title">Thanks, <em class="hot" data-first>friend</em>.<br />I'll reply within 24 hours.</p>
+        <p class="lede">A copy is on its way to your inbox. Meanwhile, have a look around.</p>
+        <div class="thanks-cta"><a class="pill" href="/work">See the work</a><a class="pill" href="/">Back home</a></div>
+      </div>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .bk { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 120px); padding-top: calc(var(--header-h) + clamp(40px, 8vh, 96px)); padding-bottom: clamp(80px, 14vh, 160px); min-height: 100vh; }
+  .book-side { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
+  .book-title { margin: 20px 0 0; font-size: clamp(52px, 6.4vw, 112px); }
+  .book-steps { list-style: none; margin: clamp(36px, 6vh, 64px) 0 0; padding: 0; display: grid; gap: 4px; }
+  .book-steps li { display: flex; align-items: baseline; gap: 16px; font-family: var(--display); font-size: clamp(24px, 2.2vw, 34px); color: var(--mist-3); transition: color .5s var(--ease), transform .6s var(--ease); }
+  .book-steps li span { font-size: 0.6em; width: 1.4em; color: var(--rain); }
+  .book-steps li.on { color: var(--mist); transform: translateX(8px); }
+  .book-steps li.done { color: var(--mist-2); }
+  .book-note { margin: 40px 0 0; color: var(--mist-3); font-size: 14.5px; max-width: 30em; }
+  .book-note a { color: var(--mist-2); }
+
+  .brief { position: relative; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .step { border: 0; margin: 0; padding: 0; display: none; }
+  .step.on { display: grid; gap: 26px; animation: stepIn .8s var(--ease); }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(18px); } }
+  .step-h { margin: 0 0 6px; font-size: clamp(34px, 3.4vw, 54px); color: var(--mist-2); }
+  .step-h em { color: var(--mist); }
+  .field { display: grid; gap: 10px; }
+  .field > label, .flabel { font: 600 11px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--rain); }
+  .opt { color: var(--mist-3); letter-spacing: .06em; text-transform: none; font-weight: 400; font-family: var(--sans); font-size: 13px; margin-left: 6px; }
+  input:not([type="radio"]), textarea {
+    width: 100%; font: 400 18px/1.5 var(--sans); color: var(--mist); background: transparent; border: 0; border-bottom: 1px solid var(--mist-line);
+    padding: 10px 0 12px; border-radius: 0; transition: border-color .4s var(--ease); resize: vertical; color-scheme: dark;
+  }
+  input:not([type="radio"]):focus, textarea:focus { outline: none; border-color: var(--mist); }
+  input::placeholder, textarea::placeholder { color: var(--mist-3); }
+  .field.bad input, .field.bad textarea { border-color: var(--marigold); }
+  .err { margin: 0; min-height: 0; color: var(--marigold); font-size: 14px; }
+  .err:empty { display: none; }
+  .choices { display: grid; gap: 8px; }
+  .choice { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid var(--mist-line); cursor: pointer; transition: border-color .3s var(--ease), background .3s var(--ease); }
+  .choice input, .chip-r input { position: absolute; opacity: 0; pointer-events: none; }
+  .c-name { font-family: var(--display); font-size: 22px; }
+  .c-hint { font: 600 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist-3); }
+  .choice:hover { border-color: var(--mist-3); }
+  .choice:has(input:checked) { border-color: var(--mist); background: rgba(237,230,216,.05); }
+  .choice:has(input:checked) .c-hint { color: var(--marigold); }
+  .choice:has(input:focus-visible), .chip-r:has(input:focus-visible) { outline: 2px solid var(--rain); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-r span { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--mist-line); cursor: pointer; font-size: 15px; transition: all .3s var(--ease); }
+  .chip-r:has(input:checked) span { background: var(--mist); color: var(--night); border-color: var(--mist); }
+  .privacy { margin: 8px 0 0; color: var(--mist-3); font-size: 14px; }
+  .privacy a { color: var(--mist-2); }
+  .form-err { margin-top: 18px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; }
+  .nav [data-next], .nav [data-send] { margin-left: auto; }
+  .nav button[disabled] { opacity: .5; cursor: progress; }
+
+  .thanks { animation: stepIn 1s var(--ease); }
+  .thanks:focus { outline: none; }
+  .thanks-title { font-size: clamp(40px, 4.6vw, 76px); margin: 18px 0 24px; }
+  .thanks-cta { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .bk { grid-template-columns: 1fr; gap: 40px; }
+    .book-side { position: static; }
+    .book-title { font-size: clamp(46px, 13vw, 64px); }
+    .book-steps { grid-auto-flow: column; justify-content: start; gap: 18px; }
+    .book-steps li { font-size: 18px; gap: 6px; }
+    .book-steps li.on { transform: none; }
+    .book-note { display: none; }
+  }
+</style>
+
+<script>
+  import { getLenis } from "srabon-ui/js/motion.js";
+  const form = document.querySelector<HTMLFormElement>("[data-brief]")!;
+  const steps = [...form.querySelectorAll<HTMLElement>("[data-step]")];
+  const marks = document.querySelectorAll("[data-steps] li");
+  const back = form.querySelector<HTMLButtonElement>("[data-back]")!;
+  const next = form.querySelector<HTMLButtonElement>("[data-next]")!;
+  const send = form.querySelector<HTMLButtonElement>("[data-send]")!;
+  const formErr = form.querySelector<HTMLElement>('[data-err="form"]')!;
+  let at = 0;
+
+  // prefill from the link (?service=line_art&ref=paper-snow)
+  const q = new URLSearchParams(location.search);
+  const svc = q.get("service");
+  if (svc) { const r = form.querySelector<HTMLInputElement>(`input[name="service"][value="${CSS.escape(svc)}"]`); if (r) r.checked = true; }
+  (form.elements.namedItem("source_page") as HTMLInputElement).value = (q.get("ref") ? `/work/${q.get("ref")}` : document.referrer ? new URL(document.referrer).pathname : "/book").slice(0, 200);
+  (form.elements.namedItem("started_at") as HTMLInputElement).value = String(Date.now());
+
+  function clearErrors() {
+    form.querySelectorAll<HTMLElement>("[data-err]").forEach((e) => (e.textContent = ""));
+    form.querySelectorAll(".field.bad").forEach((f) => f.classList.remove("bad"));
+  }
+  function showError(name: string, msg: string) {
+    const e = form.querySelector<HTMLElement>(`[data-err="${name}"]`) ?? formErr;
+    e.textContent = msg;
+    e.closest(".field")?.classList.add("bad");
+    return e;
+  }
+  function validStep(i: number) {
+    clearErrors();
+    let first: HTMLElement | null = null;
+    steps[i].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea").forEach((el) => {
+      if (el.type === "radio" || el.checkValidity()) return;
+      const msg = el.validity.valueMissing ? "Please fill this in." : el.validity.typeMismatch ? (el.type === "email" ? "That email doesn't look right." : "Please paste a full link, starting with https://") : "Please check this.";
+      showError(el.name, msg);
+      first ??= el;
+    });
+    first?.focus();
+    return !first;
+  }
+  function go(i: number) {
+    at = i;
+    steps.forEach((s, j) => s.classList.toggle("on", j === i));
+    marks.forEach((m, j) => { m.classList.toggle("on", j === i); m.classList.toggle("done", j < i); });
+    back.hidden = i === 0;
+    next.hidden = i === steps.length - 1;
+    send.hidden = i !== steps.length - 1;
+    steps[i].querySelector<HTMLElement>("input:not([type=hidden]):not([type=radio]), textarea")?.focus({ preventScroll: true });
+    const top = form.closest<HTMLElement>(".bk")!;
+    if (top.getBoundingClientRect().top < -40) { const l = getLenis(); l ? l.scrollTo(top, { duration: 1 }) : top.scrollIntoView({ behavior: "smooth" }); }
+  }
+  next.addEventListener("click", () => { if (validStep(at)) go(at + 1); });
+  back.addEventListener("click", () => go(at - 1));
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && at < steps.length - 1) { e.preventDefault(); next.click(); }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validStep(at)) return;
+    const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const body: Record<string, unknown> = { ...data, started_at: Number(data.started_at) };
+    if (!data.release_date) delete body.release_date;
+    send.disabled = true; send.firstChild!.textContent = "Sending… ";
+    try {
+      const res = await fetch(`${form.dataset.api}/v1/studio/briefs/`, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body),
+      });
+      if (res.status === 201) {
+        const first = (data.name || "").trim().split(/\s+/)[0] || "friend";
+        const thanks = document.querySelector<HTMLElement>("[data-thanks]")!;
+        thanks.querySelector("[data-first]")!.textContent = first;
+        form.hidden = true; thanks.hidden = false; thanks.focus({ preventScroll: true });
+        const l = getLenis(); const bk = document.querySelector<HTMLElement>(".bk")!; l ? l.scrollTo(bk, { immediate: true }) : bk.scrollIntoView();
+        marks.forEach((m) => { m.classList.remove("on"); m.classList.add("done"); });
+        return;
+      }
+      if (res.status === 400) {
+        const errs = await res.json();
+        let firstStep = -1;
+        for (const [k, v] of Object.entries(errs)) {
+          const el = showError(k, Array.isArray(v) ? String(v[0]) : String(v));
+          const st = steps.findIndex((s) => s.contains(el));
+          if (st >= 0 && (firstStep < 0 || st < firstStep)) firstStep = st;
+        }
+        if (firstStep >= 0 && firstStep !== at) { const keep = [...form.querySelectorAll<HTMLElement>("[data-err]")].map((x) => [x, x.textContent] as const); go(firstStep); keep.forEach(([x, t]) => { x.textContent = t; if (t) x.closest(".field")?.classList.add("bad"); }); }
+      } else if (res.status === 429) {
+        formErr.textContent = "Too many briefs from this connection today. Please email me instead.";
+      } else {
+        formErr.textContent = "Something went wrong on my side. Please try again, or email me.";
+      }
+    } catch {
+      formErr.textContent = "Couldn't reach the server. Check your connection, or email me.";
+    } finally {
+      send.disabled = false; send.firstChild!.textContent = "Send the brief ";
+    }
+  });
+</script>
