@@ -1,0 +1,54 @@
+---
+// ২.৫ Selected work: one piece per look, hover through the ripple lens.
+import WorkCard from "../WorkCard.astro";
+import { projects } from "../../data/work";
+const picks = projects.filter((p) => p.feature);
+const rows = [picks.slice(0, 2), picks.slice(2, 4), picks.slice(4, 6)];
+---
+<section class="sel section" data-sel aria-labelledby="sel-h">
+  <div class="sel-head wrap">
+    <p class="chapter"><span lang="bn">২.৫</span><span class="label">Selected work</span></p>
+    <h2 class="display h2" id="sel-h" data-reveal>Six songs, <em>six worlds.</em></h2>
+    <p class="lede" data-fade>Line art, paint, paper and light. Each look was chosen for one song and made for it.</p>
+  </div>
+  <div class="sel-grid wrap">
+    {rows.map((row, r) => (
+      <div class:list={["sel-row", r % 2 ? "flip" : ""]}>
+        {row.map((p, i) => (
+          <div class:list={["sel-cell", (i === 0) !== (r % 2 === 1) ? "big" : "small"]} data-fade={i * 0.12}>
+            <WorkCard p={p} index={r * 2 + i + 1} size={(i === 0) !== (r % 2 === 1) ? "big" : "small"} sizes="(max-width: 860px) 100vw, 56vw" />
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="sel-more wrap" data-fade>
+    <span class="label muted">Twelve pieces so far</span>
+    <a class="pill" href="/work">All work <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .sel-head { display: grid; grid-template-columns: 1fr minmax(0, 30em); align-items: end; column-gap: 48px; margin-bottom: clamp(56px, 9vh, 96px); }
+  .sel-head .chapter { grid-column: 1 / -1; }
+  .sel-head .h2 { margin: 20px 0 0; }
+  .sel-head .lede { margin: 0; }
+  .sel-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 48px); align-items: start; margin-bottom: clamp(72px, 12vh, 140px); }
+  .sel-row .big { grid-column: span 7; }
+  .sel-row .small { grid-column: span 5; margin-top: clamp(80px, 16vh, 200px); }
+  .sel-row.flip .small { grid-column: 1 / span 5; grid-row: 1; margin-top: 0; }
+  .sel-row.flip .big { grid-column: 6 / span 7; grid-row: 1; margin-top: clamp(80px, 16vh, 200px); }
+  .sel-more { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 28px; border-top: 1px solid var(--mist-line); }
+  @media (max-width: 860px) {
+    .sel-head { grid-template-columns: 1fr; row-gap: 20px; }
+    .sel-row { grid-template-columns: 1fr; row-gap: 56px; margin-bottom: 56px; }
+    .sel-row .big, .sel-row .small, .sel-row.flip .big, .sel-row.flip .small { grid-column: 1; grid-row: auto; margin-top: 0; }
+  }
+</style>
+
+<script>
+  import { initWorkCards } from "../../scripts/ripple";
+  import { ScrollTrigger } from "srabon-ui/js/motion.js";
+  initWorkCards(document.querySelector("[data-sel]")!);
+  ScrollTrigger.create({ trigger: "[data-sel]", start: "top 60%", end: "bottom 40%", onToggle: (s) => s.isActive && (window as any).srabonRain?.set(0.4) });
+</script>

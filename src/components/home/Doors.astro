@@ -1,0 +1,69 @@
+---
+// ৩ Two doors: music videos / stories.
+import { getImage } from "astro:assets";
+import { bySlug, poster } from "../../data/work";
+const doors = [
+  { href: "/music-videos", n: "ক", who: "For artists and labels", title: "Music videos", text: "Line-art lyric videos, animated music videos and Spotify Canvas loops.", slug: "end-of-the-sky" },
+  { href: "/book?service=story", n: "খ", who: "For causes and brands", title: "Stories", text: "Short films that explain an idea and make people feel it.", slug: "aurora-room" },
+];
+const ds = await Promise.all(doors.map(async (d) => ({ ...d, poster: (await getImage({ src: poster(bySlug(d.slug)), width: 1280, format: "webp", quality: 70 })).src })));
+---
+<section class="doors-sec" aria-labelledby="doors-h">
+  <div class="doors-head wrap">
+    <p class="chapter"><span lang="bn">৩</span><span class="label">Two doors</span></p>
+    <h2 class="display h2" id="doors-h" data-reveal>Which one is <em>yours?</em></h2>
+  </div>
+  <div class="doors" data-doors>
+    {ds.map((d) => (
+      <a class="door" href={d.href} data-door data-follow="Open">
+        <video muted loop playsinline preload="none" poster={d.poster} data-src={`/media/loops/${d.slug}.mp4`} aria-hidden="true" tabindex="-1"></video>
+        <span class="door-shade" aria-hidden="true"></span>
+        <span class="door-in">
+          <span class="door-top"><span class="door-n" lang="bn">{d.n}</span><span class="label">{d.who}</span></span>
+          <span class="door-bottom">
+            <span class="display door-title">{d.title}</span>
+            <span class="door-text">{d.text}</span>
+            <span class="door-go label">Open <span aria-hidden="true">→</span></span>
+          </span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .doors-head { padding-bottom: clamp(40px, 7vh, 72px); }
+  .doors-head .h2 { margin: 20px 0 0; }
+  .doors { display: flex; gap: 2px; height: 86vh; min-height: 560px; padding-inline: var(--gutter); }
+  .door { position: relative; flex: 1 1 50%; overflow: hidden; text-decoration: none; color: var(--mist); background: var(--storm); transition: flex-grow 1s var(--ease); }
+  .doors:hover .door { flex-grow: 0.67; }
+  .doors .door:hover { flex-grow: 1; }
+  .door video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.6s var(--ease), filter 1s var(--ease); filter: saturate(0.8) brightness(0.8); }
+  .door:hover video { transform: scale(1); filter: none; }
+  .door-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,22,38,0.55), rgba(14,22,38,0.05) 35%, rgba(14,22,38,0.2) 55%, rgba(14,22,38,0.92)); }
+  .door-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(22px, 3vw, 44px); }
+  .door-top { display: flex; align-items: baseline; gap: 14px; }
+  .door-n { font-size: 22px; color: var(--marigold); }
+  .door-bottom { display: grid; gap: 14px; max-width: 30em; }
+  .door-title { font-size: clamp(44px, 5.6vw, 96px); line-height: 0.95; }
+  .door-text { color: var(--mist-2); font-size: 16px; line-height: 1.55; max-width: 26em; }
+  .door-go { display: inline-flex; gap: 8px; color: var(--mist); }
+  @media (max-width: 860px) {
+    .doors { flex-direction: column; height: auto; min-height: 0; gap: 2px; }
+    .door { flex: none; height: 64vh; min-height: 420px; }
+  }
+</style>
+
+<script>
+  import { coarse, reduce, ScrollTrigger } from "srabon-ui/js/motion.js";
+  const doors = document.querySelectorAll<HTMLElement>("[data-door]");
+  const play = (d: HTMLElement) => { const v = d.querySelector("video")!; if (!v.src) v.src = v.dataset.src!; v.play().catch(() => {}); };
+  const pause = (d: HTMLElement) => d.querySelector("video")!.pause();
+  if (coarse || reduce) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? play(e.target as HTMLElement) : pause(e.target as HTMLElement))), { threshold: 0.5 });
+    doors.forEach((d) => io.observe(d));
+  } else {
+    doors.forEach((d) => { d.addEventListener("pointerenter", () => play(d)); d.addEventListener("pointerleave", () => pause(d)); });
+  }
+  ScrollTrigger.create({ trigger: "[data-doors]", start: "top 70%", end: "bottom 30%", onToggle: (s) => s.isActive && (window as any).srabonRain?.set(0.3) });
+</script>

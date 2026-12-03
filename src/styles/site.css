@@ -1,0 +1,55 @@
+/* studiosrabon.com: page-level pieces shared by several pages */
+main { position: relative; }
+.wrap { padding-inline: var(--gutter); }
+.section { position: relative; padding-block: clamp(96px, 14vh, 160px); }
+
+/* chapter label: ২ — Downpour */
+.chapter { display: inline-flex; align-items: baseline; gap: 12px; }
+.chapter [lang="bn"] { font-size: 18px; color: var(--marigold); line-height: 1; }
+.chapter .label { color: var(--rain); }
+
+.h1 { font-size: clamp(52px, 8.6vw, 148px); }
+.h2 { font-size: clamp(42px, 6.2vw, 104px); }
+.h3 { font-size: clamp(30px, 3.6vw, 56px); line-height: 1.02; }
+.lede { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.6; color: var(--mist-2); max-width: 36em; }
+.body p { color: var(--mist-2); max-width: 36em; }
+
+/* thin white line divider that draws itself */
+.line-rule { height: 1px; background: var(--mist-line); transform-origin: left; }
+
+/* media frames */
+.frame { position: relative; overflow: hidden; background: var(--storm); }
+.frame > img, .frame > video, .frame picture img { width: 100%; height: 100%; object-fit: cover; }
+
+/* page head for inner pages */
+.page-head { padding: calc(var(--header-h) + clamp(56px, 12vh, 120px)) var(--gutter) clamp(48px, 8vh, 88px); }
+.page-head .h1 { margin: 22px 0 0; }
+.page-head .lede { margin-top: 28px; }
+
+/* page curtain */
+.curtain { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.curtain svg { width: 100%; height: 100%; display: block; }
+.curtain path { fill: var(--night-deep); }
+
+/* sound toggle */
+.sound { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 1px solid var(--mist-line); border-radius: 999px; background: transparent; cursor: pointer; font: 600 10.5px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mist-2); transition: color .3s var(--ease), border-color .3s var(--ease); }
+.sound:hover { color: var(--mist); border-color: var(--mist); }
+.sound .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.sound .bars i { width: 2px; height: 5px; background: currentColor; transition: height .3s var(--ease); }
+.sound .bars i:nth-child(2) { height: 10px; }
+.sound .bars i:nth-child(3) { height: 7px; }
+.sound[aria-pressed="true"] { color: var(--mist); }
+.sound[aria-pressed="true"] .bars i { animation: eq 1s var(--ease-inout) infinite alternate; }
+.sound[aria-pressed="true"] .bars i:nth-child(2) { animation-delay: -.3s; }
+.sound[aria-pressed="true"] .bars i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+.header-book { --h: 40px; padding: 0 18px; }
+@media (max-width: 560px) {
+  .sound .txt { display: none; }
+  .sound { padding: 0 12px; }
+  .header-book { padding: 0 14px; }
+}
+
+/* follower cursor: hidden until the first pointermove */
+.follower { position: fixed; left: 0; top: 0; z-index: 120; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; display: grid; place-items: center; background: var(--mist); color: var(--night); font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; pointer-events: none; transform: scale(0); opacity: 0; }

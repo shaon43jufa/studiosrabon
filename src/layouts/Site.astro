@@ -1,0 +1,101 @@
+---
+import "srabon-ui/styles/fonts.css";
+import "srabon-ui/styles/base.css";
+import "../styles/site.css";
+import Header from "srabon-ui/components/Header.astro";
+import Footer from "srabon-ui/components/Footer.astro";
+import Grain from "srabon-ui/components/Grain.astro";
+import Rain from "srabon-ui/components/Rain.astro";
+import { getSettings, socials } from "../lib/api";
+
+interface Props {
+  title?: string;
+  description?: string;
+  rain?: number;        // 0…1, starting rain level
+  image?: string;       // social card
+  noindex?: boolean;
+  announce?: boolean;  // show the admin's announcement line under the header
+}
+const {
+  title,
+  description = "Studio Srabon makes animated music videos, line-art lyric videos and Spotify Canvas loops for independent artists. Made in Dhaka.",
+  rain = 0.22,
+  image = "/media/hero.jpg",
+  noindex = false,
+  announce = true,
+} = Astro.props;
+const fullTitle = title ? `${title} · Studio Srabon` : "Studio Srabon · Visuals for music and stories";
+const settings = await getSettings();
+const links = [
+  { href: "/work", label: "Work" },
+  { href: "/music-videos", label: "Music videos" },
+  { href: "/about", label: "About" },
+  { href: "/news", label: "News" },
+];
+const footLinks = [...links, { href: "/faq", label: "FAQ" }, { href: "/book", label: "Book a video" }];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0E1626" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header current="studio" links={links} home="/">
+      <Fragment slot="actions">
+        <button class="sound" type="button" data-sound aria-pressed="false" aria-label="Rain sound">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt">Sound off</span>
+        </button>
+        <a class="pill book header-book" href="/book" data-magnetic="0.25">Book</a>
+      </Fragment>
+    </Header>
+    <Rain intensity={rain} beat={92} />
+    <main id="main">
+      {announce && settings.announcement && (
+        <p class="announce wrap">
+          <span class="label">News</span>
+          {settings.announcement_link ? <a href={settings.announcement_link}>{settings.announcement} →</a> : <span>{settings.announcement}</span>}
+        </p>
+      )}
+      <slot />
+    </main>
+    <slot name="before-footer" />
+    <Footer current="studio" email={settings.contact_email} socials={socials(settings)} links={footLinks} />
+    <Grain opacity={0.07} />
+    <div class="follower" data-follower aria-hidden="true"><span>Play</span></div>
+    <div class="curtain" data-curtain aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 H100 V100 Q50 100 0 100 Z" /></svg></div>
+    <script>
+      import { initMotion, revealAll, magnetic } from "srabon-ui/js/motion.js";
+      import { initCurtain } from "../scripts/curtain";
+      import { initSound } from "../scripts/sound";
+      initMotion();
+      initCurtain();
+      initSound();
+      magnetic();
+      // pages run their own scenes first, then the generic reveals
+      requestAnimationFrame(() => revealAll());
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 300; padding: 10px 16px; background: var(--mist); color: var(--night); border-radius: 8px; text-decoration: none; font: 600 12px/1 var(--mono); }
+  .skip:focus { top: 12px; }
+  .announce { position: relative; z-index: 3; display: flex; gap: 14px; align-items: baseline; margin: 0; padding-top: calc(var(--header-h) + 8px); font-size: 14px; color: var(--mist-2); }
+  .announce a { color: var(--mist); }
+</style>

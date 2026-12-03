@@ -1,0 +1,136 @@
+---
+// ২ Downpour: pinned. The sentence builds phrase by phrase, each phrase brings a clip,
+// the rain thickens. With sound on, the clip plays its own song.
+import { bySlug, poster } from "../../data/work";
+import { getImage } from "astro:assets";
+const steps = [
+  { slug: "steady-rain", html: 'I <em class="k">listen</em> to your song,' },
+  { slug: "aurora-room", html: 'find its <em class="k">story</em>,' },
+  { slug: "take-the-reins", html: '<em class="k">draw</em> it,' },
+  { slug: "neon-drive", html: 'and cut every frame to the <em class="k">beat</em>.' },
+];
+const clips = await Promise.all(steps.map(async (s) => {
+  const p = bySlug(s.slug);
+  const img = await getImage({ src: poster(p), width: 1280, format: "webp", quality: 72 });
+  return { ...s, p, posterSrc: img.src };
+}));
+const bnDigits = ["০১", "০২", "০৩", "০৪"];
+---
+<section class="pour" data-pour aria-label="How I work">
+  <div class="pour-stage">
+    <div class="pour-text wrap">
+      <p class="chapter"><span lang="bn">২</span><span class="label">Downpour</span></p>
+      <p class="display pour-line">
+        {clips.map((c, i) => <span class="ph" data-ph={i} set:html={c.html + " "} />)}
+      </p>
+      <div class="pour-foot">
+        <span class="pour-count mono"><span lang="bn" data-pc>{bnDigits[0]}</span> / <span lang="bn">০৪</span></span>
+        <span class="pour-bar" aria-hidden="true"><i data-pbar></i></span>
+      </div>
+    </div>
+    <div class="pour-media">
+      <div class="pour-frame">
+        {clips.map((c, i) => (
+          <video data-clip={i} class:list={{ on: i === 0 }} muted loop playsinline preload={i === 0 ? "auto" : "metadata"} poster={c.posterSrc} aria-hidden="true" tabindex="-1">
+            <source src={`/media/cuts/${c.slug}.mp4`} type="video/mp4" />
+          </video>
+        ))}
+      </div>
+      <div class="pour-cap">
+        {clips.map((c, i) => (
+          <a href={`/work/${c.slug}`} data-cap={i} class:list={["label", { on: i === 0 }]}>{c.p.title} <span class="muted">· {c.p.style}</span></a>
+        ))}
+        <span class="label muted pour-hint" data-pour-hint>Turn sound on to hear each song</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pour { position: relative; height: 420vh; }
+  .pour-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(24px, 4vw, 72px); padding-right: var(--gutter); overflow: hidden; }
+  .pour-text { padding-right: 0; }
+  .pour-line { margin: 26px 0 0; font-size: clamp(40px, 4.9vw, 86px); line-height: 1.02; }
+  .ph { opacity: 0.12; transition: opacity 0.7s var(--ease), color 0.7s var(--ease); }
+  .ph.past { opacity: 0.42; }
+  .ph.now { opacity: 1; }
+  .ph :global(.k) { font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; transition: color 0.7s var(--ease); }
+  .ph.now :global(.k), .ph.past :global(.k) { color: var(--marigold); }
+  .pour-foot { display: flex; align-items: center; gap: 18px; margin-top: clamp(28px, 5vh, 48px); }
+  .pour-count { font-size: 12px; color: var(--mist-3); letter-spacing: 0.1em; }
+  .pour-count [lang="bn"] { font-size: 15px; color: var(--mist); }
+  .pour-bar { position: relative; width: 140px; height: 1px; background: var(--mist-line); }
+  .pour-bar i { position: absolute; inset: 0; background: var(--mist); transform-origin: left; transform: scaleX(0); }
+  .pour-media { position: relative; }
+  .pour-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--storm); }
+  .pour-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 0.9s var(--ease), transform 1.4s var(--ease); }
+  .pour-frame video.on { opacity: 1; transform: scale(1); }
+  .pour-cap { position: relative; display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; min-height: 16px; }
+  .pour-cap a { position: absolute; left: 0; top: 0; text-decoration: none; color: var(--mist); opacity: 0; transform: translateY(8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); pointer-events: none; }
+  .pour-cap a.on { opacity: 1; transform: none; pointer-events: auto; }
+  .pour-hint { margin-left: auto; transition: opacity 0.4s var(--ease); }
+
+  @media (max-width: 860px) {
+    .pour { height: 380vh; }
+    .pour-stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 28px; padding: var(--header-h) 0 0; }
+    .pour-media { order: -1; padding: 0 var(--gutter); }
+    .pour-line { font-size: clamp(34px, 10vw, 48px); margin-top: 18px; }
+    .pour-hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pour { height: auto; }
+    .pour-stage { position: relative; height: auto; padding-block: 120px; }
+    .ph { opacity: 1; }
+  }
+</style>
+
+<script>
+  import { ScrollTrigger, reduce } from "srabon-ui/js/motion.js";
+  import { soundOn, duck } from "../../scripts/sound";
+  const sec = document.querySelector<HTMLElement>("[data-pour]")!;
+  const phs = sec.querySelectorAll<HTMLElement>("[data-ph]");
+  const vids = sec.querySelectorAll<HTMLVideoElement>("[data-clip]");
+  const caps = sec.querySelectorAll<HTMLElement>("[data-cap]");
+  const pc = sec.querySelector("[data-pc]")!;
+  const bar = sec.querySelector<HTMLElement>("[data-pbar]")!;
+  const hint = sec.querySelector<HTMLElement>("[data-pour-hint]");
+  const bn = ["০১", "০২", "০৩", "০৪"];
+  let cur = -1, active = false;
+
+  function apply() {
+    vids.forEach((v, i) => {
+      const on = i === cur && active;
+      v.muted = !(on && soundOn());
+      if (on) { if (v.paused) { v.currentTime = 0; v.play().catch(() => {}); } }
+      else if (!v.paused) v.pause();
+    });
+    duck(active && soundOn());
+    if (hint) hint.style.opacity = soundOn() ? "0" : "1";
+  }
+  function show(i: number) {
+    if (i === cur) return;
+    cur = i;
+    phs.forEach((p, j) => { p.classList.toggle("now", j === i); p.classList.toggle("past", j < i); });
+    vids.forEach((v, j) => v.classList.toggle("on", j === i));
+    caps.forEach((c, j) => c.classList.toggle("on", j === i));
+    pc.textContent = bn[i];
+    apply();
+  }
+  if (reduce) {
+    phs.forEach((p) => p.classList.add("now"));
+    show(0);
+  } else {
+    ScrollTrigger.create({
+      trigger: sec, start: "top top", end: "bottom bottom",
+      onUpdate: (st) => {
+        const p = st.progress;
+        bar.style.transform = `scaleX(${p})`;
+        show(Math.min(3, Math.floor(p * 4.0001)));
+        (window as any).srabonRain?.set(0.28 + p * 0.72);
+      },
+      onToggle: (st) => { active = st.isActive; apply(); if (!st.isActive && st.direction < 0) (window as any).srabonRain?.set(0.22); },
+    });
+    show(0);
+  }
+  window.addEventListener("srabon:sound", apply);
+</script>

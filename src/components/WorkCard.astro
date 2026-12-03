@@ -1,0 +1,37 @@
+---
+// A project card: poster, hover loop (ripple lens on fine pointers), caption.
+import { Image } from "astro:assets";
+import { poster, loop, type Project } from "../data/work";
+import { bn } from "../lib/bn";
+interface Props { p: Project; index: number; size?: "big" | "small"; sizes?: string; eager?: boolean }
+const { p, index, size = "big", sizes = "(max-width: 860px) 100vw, 58vw", eager = false } = Astro.props;
+---
+<a class:list={["wk", size, { vertical: p.vertical }]} href={`/work/${p.slug}`} data-wk data-follow="Watch" data-style={p.style}>
+  <div class="wk-frame" data-wk-frame>
+    <Image src={poster(p)} alt={p.alts[0]} widths={[640, 960, 1280, 1600]} sizes={sizes} loading={eager ? "eager" : "lazy"} class="wk-poster" />
+    <video class="wk-video" muted loop playsinline preload="none" data-src={loop(p)} aria-hidden="true" tabindex="-1"></video>
+  </div>
+  <div class="wk-cap">
+    <span class="wk-n" lang="bn">{bn(index, 2)}</span>
+    <h3 class="display wk-title">{p.title}</h3>
+    <span class="label wk-meta">{p.style} · {p.kind}</span>
+  </div>
+</a>
+
+<style>
+  .wk { display: block; text-decoration: none; color: var(--mist); }
+  .wk-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--storm); }
+  .wk.vertical .wk-frame { aspect-ratio: 9 / 16; }
+  .wk-frame :global(img), .wk-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wk-frame :global(img) { transform: scale(1.04); transition: transform 1.4s var(--ease), filter 1s var(--ease); filter: saturate(0.85) brightness(0.92); }
+  .wk:hover .wk-frame :global(img) { transform: scale(1); filter: none; }
+  .wk-video { opacity: 0; transition: opacity 0.6s var(--ease); }
+  .wk.playing .wk-video { opacity: 1; }
+  .wk-frame :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; z-index: 2; }
+  .wk-cap { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 16px; row-gap: 8px; padding-top: 18px; }
+  .wk-n { font-size: 15px; color: var(--rain); }
+  .wk-title { margin: 0; font-size: clamp(28px, 2.6vw, 44px); line-height: 1; transition: transform 0.6s var(--ease); }
+  .wk:hover .wk-title { transform: translateX(6px); }
+  .wk-meta { grid-column: 2; color: var(--mist-3); }
+  .wk.small .wk-title { font-size: clamp(24px, 2vw, 34px); }
+</style>

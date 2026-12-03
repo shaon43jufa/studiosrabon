@@ -1,0 +1,19 @@
+---
+import Site from "../layouts/Site.astro";
+import Loader from "../components/home/Loader.astro";
+import Hero from "../components/home/Hero.astro";
+import Downpour from "../components/home/Downpour.astro";
+import Selected from "../components/home/Selected.astro";
+import Doors from "../components/home/Doors.astro";
+import AfterRain from "../components/home/AfterRain.astro";
+import YourTurn from "../components/home/YourTurn.astro";
+---
+<Site rain={0.22} announce={false}>
+  <Loader />
+  <Hero />
+  <Downpour />
+  <Selected />
+  <Doors />
+  <AfterRain />
+  <YourTurn />
+</Site>
