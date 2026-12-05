@@ -1,6 +1,7 @@
 ---
-// Once per session: a white line draws a raindrop, a counter runs, the drop falls,
-// its ripple opens into the page and a curved curtain lifts.
+// Once per session: Drop & ripple (the final logo loader). A marigold drop falls, the puddle ripples,
+// the paper boat rises out of it while a counter runs; then a curved curtain lifts.
+import Boat from "srabon-ui/components/Boat.astro";
 ---
 <script is:inline>
   try {
@@ -10,17 +11,7 @@
 </script>
 <div class="loader" data-loader aria-hidden="true">
   <svg class="ld-bg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 H100 V100 Q50 100 0 100 Z" /></svg>
-  <div class="ld-center">
-    <svg class="ld-drop" viewBox="0 0 120 160" fill="none">
-      <path class="ld-drop-line" pathLength="1" d="M60 6 C60 6 16 68 16 102 a44 44 0 0 0 88 0 C104 68 60 6 60 6 Z" />
-      <circle class="ld-drop-dot" cx="60" cy="108" r="6" />
-    </svg>
-    <svg class="ld-ripple" viewBox="0 0 400 120" fill="none">
-      <ellipse cx="200" cy="60" rx="190" ry="50" />
-      <ellipse cx="200" cy="60" rx="120" ry="32" />
-      <ellipse cx="200" cy="60" rx="60" ry="16" />
-    </svg>
-  </div>
+  <div class="ld-center"><Boat cut="full" class="ld-boat" /></div>
   <div class="ld-foot">
     <span class="ld-status label"><span data-st>Listening</span><span data-st>Drawing</span><span data-st>Rain</span></span>
     <span class="ld-count display" data-count>00</span>
@@ -35,12 +26,11 @@
   .loader { position: fixed; inset: 0; z-index: 250; color: var(--mist); }
   .ld-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .ld-bg path { fill: var(--night-deep); }
-  .ld-center { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 120px; height: 160px; }
-  .ld-drop { width: 100%; height: 100%; overflow: visible; }
-  .ld-drop-line { stroke: var(--mist); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .ld-drop-dot { fill: var(--marigold); transform-box: fill-box; transform-origin: center; transform: scale(0); }
-  .ld-ripple { position: absolute; left: 50%; top: 100%; width: 400px; transform: translate(-50%, -50%); overflow: visible; }
-  .ld-ripple ellipse { stroke: var(--mist); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .ld-center { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: clamp(180px, 26vw, 280px); }
+  .ld-center :global(.ld-boat) { display: block; width: 100%; height: auto; overflow: hidden; }
+  /* hidden until the script starts the drop (the animation's own keyframes take over from here) */
+  :global(html.is-loading) .ld-center :global(.boat),
+  :global(html.is-loading) .ld-center :global(.water) { opacity: 0; }
   .ld-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(28px, 6vh, 56px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .ld-status { display: flex; gap: 18px; }
   .ld-status span { opacity: 0.28; transition: opacity 0.4s var(--ease), color 0.4s var(--ease); }
@@ -52,6 +42,7 @@
 
 <script>
   import { gsap } from "srabon-ui/js/motion.js";
+  import { BoatMotion } from "srabon-ui/brand/boat-motion.js";
   const el = document.querySelector<HTMLElement>("[data-loader]")!;
   const root = document.documentElement;
   const done = () => {
@@ -66,21 +57,21 @@
     (window as any).__srabonLoaded = true;
     window.dispatchEvent(new Event("srabon:loaded"));
   } else {
+    const svg = el.querySelector<SVGSVGElement>(".ld-boat")!;
     const count = el.querySelector("[data-count]")!;
     const st = el.querySelectorAll("[data-st]");
     const n = { v: 0 };
-    const tl = gsap.timeline({ onComplete: done });
-    tl.to(".ld-drop-line", { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }, 0)
-      .to(n, { v: 100, duration: 1.6, ease: "power1.inOut", onUpdate: () => {
+    BoatMotion.play(svg, "drop"); // 0 – 1.65 s
+    // the water's opacity has no keyframe in "drop": show it as the dashes start to grow
+    svg.querySelector<SVGElement>(".water")!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 10, delay: 800, fill: "both" });
+    gsap.timeline({ onComplete: done })
+      .to(n, { v: 100, duration: 1.7, ease: "power1.inOut", onUpdate: () => {
         count.textContent = String(Math.round(n.v)).padStart(2, "0");
         st.forEach((s, i) => s.classList.toggle("on", n.v >= i * 34));
       } }, 0)
-      .to(".ld-drop-dot", { scale: 1, duration: 0.5, ease: "back.out(2)" }, 1.1)
-      .to(".ld-drop", { y: 120, scaleY: 0.82, opacity: 0, duration: 0.42, ease: "power3.in" }, 1.65)
-      .to(".ld-ripple ellipse", { opacity: 0.7, duration: 0.01, stagger: 0.07 }, 2.02)
-      .fromTo(".ld-ripple ellipse", { scale: 0.1 }, { scale: 1.4, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.07 }, 2.03)
-      .to([".ld-foot", ".ld-mark"], { opacity: 0, duration: 0.3 }, 2.0)
-      .to(".ld-bg path", { attr: { d: "M0 0 H100 V45 Q50 90 0 45 Z" }, duration: 0.42, ease: "power2.in" }, 2.1)
-      .to(".ld-bg path", { attr: { d: "M0 0 H100 V0 Q50 0 0 0 Z" }, duration: 0.42, ease: "power2.out" }, 2.52);
+      .to([".ld-foot", ".ld-mark"], { opacity: 0, duration: 0.3 }, 1.95)
+      .to(".ld-center", { y: -24, opacity: 0, duration: 0.5, ease: "power2.in" }, 2.05)
+      .to(".ld-bg path", { attr: { d: "M0 0 H100 V45 Q50 90 0 45 Z" }, duration: 0.42, ease: "power2.in" }, 2.15)
+      .to(".ld-bg path", { attr: { d: "M0 0 H100 V0 Q50 0 0 0 Z" }, duration: 0.42, ease: "power2.out" }, 2.57);
   }
 </script>
