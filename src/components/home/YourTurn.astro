@@ -1,5 +1,5 @@
 ---
-// ৫ Your turn: slanted bands that answer the scroll, then the question. The rain stops for good.
+// 5 Your turn: slanted bands that answer the scroll, then the question. The rain stops for good.
 import { getSettings } from "../../lib/api";
 const s = await getSettings();
 const words = ["Music videos", "Lyric videos", "Spotify Canvas", "Stories"];
@@ -7,12 +7,12 @@ const words = ["Music videos", "Lyric videos", "Spotify Canvas", "Stories"];
 <section class="turn" data-turn aria-labelledby="turn-h">
   <div class="bands" aria-hidden="true">
     <div class="band b1" data-band="1"><div class="band-track">{[0, 1].map(() => <span>{words.map((w) => <><b>{w}</b><i>·</i></>)}</span>)}</div></div>
-    <div class="band b2" data-band="-1"><div class="band-track">{[0, 1].map(() => <span>{words.map((w) => <><em>{w}</em><i lang="bn">শ্রাবণ</i></>)}</span>)}</div></div>
+    <div class="band b2" data-band="-1"><div class="band-track">{[0, 1].map(() => <span>{words.map((w) => <><em>{w}</em><i>·</i></>)}</span>)}</div></div>
     <div class="band b3" data-band="0.6"><div class="band-track">{[0, 1].map(() => <span>{words.map((w) => <><b>{w}</b><i>·</i></>)}</span>)}</div></div>
   </div>
 
   <div class="turn-in wrap">
-    <p class="chapter"><span lang="bn">৫</span><span class="label">Your turn</span></p>
+    <p class="chapter"><span class="idx">5</span><span class="label">Your turn</span></p>
     <h2 class="display turn-title" id="turn-h" data-reveal>Tell me about <br /><em class="hot">your song.</em></h2>
     <div class="turn-drop" data-drop aria-hidden="true">
       <svg viewBox="0 0 40 54"><path d="M20 2 C20 2 5 23 5 34 a15 15 0 0 0 30 0 C35 23 20 2 20 2Z" /></svg>
@@ -35,7 +35,7 @@ const words = ["Music videos", "Lyric videos", "Spotify Canvas", "Stories"];
   .band i { font-style: normal; font-family: var(--display); font-size: clamp(48px, 6vw, 110px); }
   .b1 { color: rgba(237, 230, 216, 0.07); }
   .b2 em { font-style: italic; color: rgba(255, 122, 31, 0.09); font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
-  .b2 i { font-family: var(--bangla); color: rgba(127, 166, 201, 0.22); font-size: clamp(44px, 5vw, 92px); }
+  .b2 i { color: rgba(127, 166, 201, 0.22); }
   .b3 b { color: transparent; -webkit-text-stroke: 1px rgba(237, 230, 216, 0.12); }
   .b3 i { color: rgba(237, 230, 216, 0.1); }
   .turn-in { position: relative; display: grid; justify-items: center; text-align: center; }

@@ -6,7 +6,7 @@ import { projects, styles } from "../../data/work";
 const counts = Object.fromEntries(styles.map((s) => [s, projects.filter((p) => p.style === s).length]));
 ---
 <Site title="Work" description="Animated music videos, line-art lyric videos and Spotify Canvas loops made by Studio Srabon." rain={0.18}>
-  <PageHead n="২.৫" label="Work" title="Every song, <em>its own world.</em>" lede="Twelve pieces made for independent artists. Filter by look, open one to hear it.">
+  <PageHead n="2.5" label="Work" title="Every song, <em>its own world.</em>" lede="Twelve pieces made for independent artists. Filter by look, open one to hear it.">
   </PageHead>
   <nav class="filters wrap" aria-label="Filter by look" data-filters>
     <button type="button" class="chip on" data-f="all" aria-pressed="true">All <span>{projects.length}</span></button>

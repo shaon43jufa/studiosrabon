@@ -1,5 +1,5 @@
 ---
-// ২.৫ Selected work: one piece per look, hover through the ripple lens.
+// 2.5 Selected work: one piece per look, hover through the ripple lens.
 import WorkCard from "../WorkCard.astro";
 import { projects } from "../../data/work";
 const picks = projects.filter((p) => p.feature);
@@ -7,7 +7,7 @@ const rows = [picks.slice(0, 2), picks.slice(2, 4), picks.slice(4, 6)];
 ---
 <section class="sel section" data-sel aria-labelledby="sel-h">
   <div class="sel-head wrap">
-    <p class="chapter"><span lang="bn">২.৫</span><span class="label">Selected work</span></p>
+    <p class="chapter"><span class="idx">2.5</span><span class="label">Selected work</span></p>
     <h2 class="display h2" id="sel-h" data-reveal>Six songs, <em>six worlds.</em></h2>
     <p class="lede" data-fade>Line art, paint, paper and light. Each look was chosen for one song and made for it.</p>
   </div>

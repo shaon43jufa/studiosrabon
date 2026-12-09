@@ -1,5 +1,5 @@
 ---
-// ২ Downpour: pinned. The sentence builds phrase by phrase, each phrase brings a clip,
+// 2 Downpour: pinned. The sentence builds phrase by phrase, each phrase brings a clip,
 // the rain thickens. With sound on, the clip plays its own song.
 import { bySlug, poster } from "../../data/work";
 import { getImage } from "astro:assets";
@@ -14,17 +14,16 @@ const clips = await Promise.all(steps.map(async (s) => {
   const img = await getImage({ src: poster(p), width: 1280, format: "webp", quality: 72 });
   return { ...s, p, posterSrc: img.src };
 }));
-const bnDigits = ["০১", "০২", "০৩", "০৪"];
 ---
 <section class="pour" data-pour aria-label="How I work">
   <div class="pour-stage">
     <div class="pour-text wrap">
-      <p class="chapter"><span lang="bn">২</span><span class="label">Downpour</span></p>
+      <p class="chapter"><span class="idx">2</span><span class="label">Downpour</span></p>
       <p class="display pour-line">
         {clips.map((c, i) => <span class="ph" data-ph={i} set:html={c.html + " "} />)}
       </p>
       <div class="pour-foot">
-        <span class="pour-count mono"><span lang="bn" data-pc>{bnDigits[0]}</span> / <span lang="bn">০৪</span></span>
+        <span class="pour-count mono"><span class="idx" data-pc>01</span> / <span class="idx">04</span></span>
         <span class="pour-bar" aria-hidden="true"><i data-pbar></i></span>
       </div>
     </div>
@@ -58,7 +57,7 @@ const bnDigits = ["০১", "০২", "০৩", "০৪"];
   .ph.now :global(.k), .ph.past :global(.k) { color: var(--marigold); }
   .pour-foot { display: flex; align-items: center; gap: 18px; margin-top: clamp(28px, 5vh, 48px); }
   .pour-count { font-size: 12px; color: var(--mist-3); letter-spacing: 0.1em; }
-  .pour-count [lang="bn"] { font-size: 15px; color: var(--mist); }
+  .pour-count .idx { font-size: 15px; color: var(--mist); }
   .pour-bar { position: relative; width: 140px; height: 1px; background: var(--mist-line); }
   .pour-bar i { position: absolute; inset: 0; background: var(--mist); transform-origin: left; transform: scaleX(0); }
   .pour-media { position: relative; }
@@ -94,7 +93,7 @@ const bnDigits = ["০১", "০২", "০৩", "০৪"];
   const pc = sec.querySelector("[data-pc]")!;
   const bar = sec.querySelector<HTMLElement>("[data-pbar]")!;
   const hint = sec.querySelector<HTMLElement>("[data-pour-hint]");
-  const bn = ["০১", "০২", "০৩", "০৪"];
+  const nums = ["01", "02", "03", "04"];
   let cur = -1, active = false;
 
   function apply() {
@@ -113,7 +112,7 @@ const bnDigits = ["০১", "০২", "০৩", "০৪"];
     phs.forEach((p, j) => { p.classList.toggle("now", j === i); p.classList.toggle("past", j < i); });
     vids.forEach((v, j) => v.classList.toggle("on", j === i));
     caps.forEach((c, j) => c.classList.toggle("on", j === i));
-    pc.textContent = bn[i];
+    pc.textContent = nums[i];
     apply();
   }
   if (reduce) {

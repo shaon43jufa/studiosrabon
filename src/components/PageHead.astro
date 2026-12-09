@@ -5,7 +5,7 @@ const { n, label, title, lede } = Astro.props;
 ---
 <header class="page-head ph-grid">
   <div>
-    <p class="chapter">{n && <span lang="bn">{n}</span>}<span class="label">{label}</span></p>
+    <p class="chapter">{n && <span class="idx">{n}</span>}<span class="label">{label}</span></p>
     <h1 class="display h1" data-reveal set:html={title} />
   </div>
   <div class="ph-side">

@@ -3,9 +3,9 @@ main { position: relative; }
 .wrap { padding-inline: var(--gutter); }
 .section { position: relative; padding-block: clamp(96px, 14vh, 160px); }
 
-/* chapter label: ২ — Downpour */
+/* chapter label: 2 — Downpour */
 .chapter { display: inline-flex; align-items: baseline; gap: 12px; }
-.chapter [lang="bn"] { font-size: 18px; color: var(--marigold); line-height: 1; }
+.chapter .idx { font-size: 18px; color: var(--marigold); line-height: 1; }
 .chapter .label { color: var(--rain); }
 
 .h1 { font-size: clamp(52px, 8.6vw, 148px); }

@@ -16,7 +16,7 @@ import Boat from "srabon-ui/components/Boat.astro";
     <span class="ld-status label"><span data-st>Listening</span><span data-st>Drawing</span><span data-st>Rain</span></span>
     <span class="ld-count display" data-count>00</span>
   </div>
-  <span class="ld-mark label">Studio Srabon <span lang="bn">শ্রাবণ</span></span>
+  <span class="ld-mark label">Studio Srabon</span>
 </div>
 
 <style>
@@ -36,9 +36,7 @@ import Boat from "srabon-ui/components/Boat.astro";
   .ld-status span { opacity: 0.28; transition: opacity 0.4s var(--ease), color 0.4s var(--ease); }
   .ld-status span.on { opacity: 1; color: var(--mist); }
   .ld-count { font-size: clamp(64px, 11vw, 168px); line-height: 0.8; font-variant-numeric: tabular-nums; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
-  .ld-mark { position: absolute; left: var(--gutter); top: 30px; color: var(--mist-2); }
-  .ld-mark [lang="bn"] { font-size: 14px; letter-spacing: 0; color: var(--rain); margin-left: 6px; }
-</style>
+  .ld-mark { position: absolute; left: var(--gutter); top: 30px; color: var(--mist-2); }</style>
 
 <script>
   import { gsap } from "srabon-ui/js/motion.js";

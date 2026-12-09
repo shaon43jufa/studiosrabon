@@ -2,7 +2,6 @@
 import Site from "../../layouts/Site.astro";
 import { Image, getImage } from "astro:assets";
 import { projects, poster, still, cutSrc, loop, type Project } from "../../data/work";
-import { bn } from "../../lib/bn";
 import Player from "../../components/Player.astro";
 
 export function getStaticPaths() {
@@ -17,7 +16,7 @@ const service = p.kind === "Spotify Canvas" ? "canvas" : p.kind === "Line-art ly
 <Site title={p.title} description={`${p.title}: ${p.kind.toLowerCase()} by Studio Srabon. ${p.song}`} rain={0.12} image={posterImg.src}>
   <article class="case">
     <header class="case-head wrap">
-      <p class="chapter"><span lang="bn">{bn(i + 1, 2)}</span><span class="label">Work · {p.kind}</span></p>
+      <p class="chapter"><span class="idx">{String(i + 1).padStart(2, "0")}</span><span class="label">Work · {p.kind}</span></p>
       <h1 class="display h1" data-reveal>{p.title}</h1>
       <dl class="facts" data-fade>
         <div><dt class="label">Look</dt><dd>{p.look}</dd></div>

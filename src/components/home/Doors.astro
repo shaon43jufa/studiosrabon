@@ -1,16 +1,16 @@
 ---
-// ৩ Two doors: music videos / stories.
+// 3 Two doors: music videos / stories.
 import { getImage } from "astro:assets";
 import { bySlug, poster } from "../../data/work";
 const doors = [
-  { href: "/music-videos", n: "ক", who: "For artists and labels", title: "Music videos", text: "Line-art lyric videos, animated music videos and Spotify Canvas loops.", slug: "end-of-the-sky" },
-  { href: "/book?service=story", n: "খ", who: "For causes and brands", title: "Stories", text: "Short films that explain an idea and make people feel it.", slug: "aurora-room" },
+  { href: "/music-videos", n: "A", who: "For artists and labels", title: "Music videos", text: "Line-art lyric videos, animated music videos and Spotify Canvas loops.", slug: "end-of-the-sky" },
+  { href: "/book?service=story", n: "B", who: "For causes and brands", title: "Stories", text: "Short films that explain an idea and make people feel it.", slug: "aurora-room" },
 ];
 const ds = await Promise.all(doors.map(async (d) => ({ ...d, poster: (await getImage({ src: poster(bySlug(d.slug)), width: 1280, format: "webp", quality: 70 })).src })));
 ---
 <section class="doors-sec" aria-labelledby="doors-h">
   <div class="doors-head wrap">
-    <p class="chapter"><span lang="bn">৩</span><span class="label">Two doors</span></p>
+    <p class="chapter"><span class="idx">3</span><span class="label">Two doors</span></p>
     <h2 class="display h2" id="doors-h" data-reveal>Which one is <em>yours?</em></h2>
   </div>
   <div class="doors" data-doors>
@@ -19,7 +19,7 @@ const ds = await Promise.all(doors.map(async (d) => ({ ...d, poster: (await getI
         <video muted loop playsinline preload="none" poster={d.poster} data-src={`/media/loops/${d.slug}.mp4`} aria-hidden="true" tabindex="-1"></video>
         <span class="door-shade" aria-hidden="true"></span>
         <span class="door-in">
-          <span class="door-top"><span class="door-n" lang="bn">{d.n}</span><span class="label">{d.who}</span></span>
+          <span class="door-top"><span class="door-n idx">{d.n}</span><span class="label">{d.who}</span></span>
           <span class="door-bottom">
             <span class="display door-title">{d.title}</span>
             <span class="door-text">{d.text}</span>

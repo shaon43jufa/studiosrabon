@@ -24,7 +24,7 @@ Everything works offline: fonts, scripts and media are in the repo. With the API
 
 | Path | What |
 |---|---|
-| `src/pages/index.astro` | Home: loader → ১ First clouds → ২ Downpour → Selected work → ৩ Two doors → ৪ After the rain → ৫ Your turn |
+| `src/pages/index.astro` | Home: loader → 1 First clouds → 2 Downpour → Selected work → 3 Two doors → 4 After the rain → 5 Your turn |
 | `src/components/home/` | One file per home chapter |
 | `src/data/work.ts` | The 12 public projects (titles, words, roles, credits) |
 | `src/pages/work/[slug].astro` | Case pages |

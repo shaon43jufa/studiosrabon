@@ -12,17 +12,17 @@ const heroPoster = await getImage({ src: poster(hero), width: 1600, format: "web
 
 const services = [
   {
-    key: "line_art", n: "ক", name: "Line-art lyric video", from: 50, slug: "end-of-the-sky",
+    key: "line_art", n: "01", name: "Line-art lyric video", from: 50, slug: "end-of-the-sky",
     text: "Clean line drawings that draw themselves on, hold and fade, one scene for each part of your song, with your lyrics timed to your voice.",
     tiers: [["Teaser", "Up to 60 s, 3 scenes", "$50"], ["Full song", "Up to 4 min, a drawing per section", "$150"], ["Story + reel", "Custom scenes, accent colour, 9:16 reel", "$350"]],
   },
   {
-    key: "animated_mv", n: "খ", name: "Animated music video", from: 250, slug: "paper-snow",
+    key: "animated_mv", n: "02", name: "Animated music video", from: 250, slug: "paper-snow",
     text: "Painted worlds, characters and camera moves that follow the story in your lyrics, from a single illustrated world to a paper-cut 3D one.",
     tiers: [["Illustrated", "Full song, a scene per section, camera motion", "$250"], ["Story", "Your characters across the song, animatic first", "$500"], ["Paper 3D / hybrid", "A world the camera flies through, plus a 9:16 reel", "from $900"]],
   },
   {
-    key: "canvas", n: "গ", name: "Spotify Canvas", from: 40, slug: "watercolour-bloom", vertical: true,
+    key: "canvas", n: "03", name: "Spotify Canvas", from: 40, slug: "watercolour-bloom", vertical: true,
     text: "An 8-second vertical loop that plays beside your song on Spotify, cut from your video or made new from your cover.",
     tiers: [["From your video", "A loop cut from the finished video", "$40"], ["New scene", "A custom loop made for the Canvas", "$80"], ["Pack of three", "Three loops for a single or an EP", "$150"]],
   },
@@ -44,7 +44,7 @@ const faq = apiFaq.length ? apiFaq : fallbackFaq.filter((f) => f.group === "musi
 ---
 <Site title="Music videos" description="Line-art lyric videos from $50, animated music videos from $250 and Spotify Canvas loops from $40, made for independent artists." rain={0.2}>
   <header class="mv-head wrap">
-    <p class="chapter"><span lang="bn">ক</span><span class="label">Music videos</span></p>
+    <p class="chapter"><span class="idx">A</span><span class="label">Music videos</span></p>
     <h1 class="display h1" data-reveal>Your song, understood. <em class="hot">Then animated.</em></h1>
     <div class="mv-intro">
       <p class="lede" data-fade>I read your lyrics, listen for the story underneath, and build a world that only fits your song. You see every step before I take the next one.</p>
@@ -69,7 +69,7 @@ const faq = apiFaq.length ? apiFaq : fallbackFaq.filter((f) => f.group === "musi
             <video muted loop playsinline preload="none" poster={s.poster} data-src={loop(bySlug(s.slug))} aria-hidden="true" tabindex="-1"></video>
           </div>
           <div class="svc-body">
-            <span class="svc-n" lang="bn">{s.n}</span>
+            <span class="svc-n idx">{s.n}</span>
             <h3 class="display svc-name">{s.name}</h3>
             <p class="svc-from"><span class="label">From</span> <span class="display">${s.from}</span></p>
             <p class="svc-text">{s.text}</p>

@@ -2,7 +2,6 @@
 // A project card: poster, hover loop (ripple lens on fine pointers), caption.
 import { Image } from "astro:assets";
 import { poster, loop, type Project } from "../data/work";
-import { bn } from "../lib/bn";
 interface Props { p: Project; index: number; size?: "big" | "small"; sizes?: string; eager?: boolean }
 const { p, index, size = "big", sizes = "(max-width: 860px) 100vw, 58vw", eager = false } = Astro.props;
 ---
@@ -13,7 +12,7 @@ const { p, index, size = "big", sizes = "(max-width: 860px) 100vw, 58vw", eager 
     <video class="wk-video" muted loop playsinline preload="none" data-src={loop(p)} aria-hidden="true" tabindex="-1"></video>
   </div>
   <div class="wk-cap">
-    <span class="wk-n" lang="bn">{bn(index, 2)}</span>
+    <span class="wk-n idx">{String(index).padStart(2, "0")}</span>
     <h3 class="display wk-title">{p.title}</h3>
     <span class="label wk-meta">{p.style} · {p.kind}</span>
   </div>

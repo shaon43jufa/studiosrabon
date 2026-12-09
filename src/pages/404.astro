@@ -3,7 +3,7 @@ import Site from "../layouts/Site.astro";
 ---
 <Site title="Lost in the rain" rain={0.85} noindex>
   <section class="lost wrap">
-    <p class="bn" lang="bn" aria-hidden="true">৪০৪</p>
+    <p class="ghost idx" aria-hidden="true">404</p>
     <div class="lost-in">
       <p class="chapter"><span class="label">Page not found</span></p>
       <h1 class="display h1" data-reveal>Lost in <em class="hot">the rain.</em></h1>
@@ -18,7 +18,7 @@ import Site from "../layouts/Site.astro";
 </Site>
 <style>
   .lost { position: relative; min-height: 100svh; display: grid; align-items: end; padding-top: var(--header-h); padding-bottom: clamp(64px, 12vh, 140px); overflow: hidden; }
-  .bn { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-58%); margin: 0; font-size: clamp(160px, 30vw, 520px); line-height: 1; color: var(--storm); }
+  .ghost { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-58%); margin: 0; font-size: clamp(160px, 30vw, 520px); line-height: 1; color: var(--storm); }
   .lost-in { position: relative; }
   .lost .h1 { margin: 20px 0 24px; }
   .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }

@@ -31,12 +31,12 @@ const s = await getSettings();
 <Site title="Book a video" description="Tell me about your song: a short brief for a music video, lyric video, Spotify Canvas or story film. I reply within 24 hours." rain={0.1}>
   <section class="bk wrap">
     <aside class="book-side">
-      <p class="chapter"><span lang="bn">৫</span><span class="label">Your turn</span></p>
+      <p class="chapter"><span class="idx">5</span><span class="label">Your turn</span></p>
       <h1 class="display h1 book-title" data-reveal>Tell me about <em class="hot">your song.</em></h1>
       <ol class="book-steps" data-steps>
-        <li class="on"><span lang="bn">১</span>You</li>
-        <li><span lang="bn">২</span>The song</li>
-        <li><span lang="bn">৩</span>Timing</li>
+        <li class="on"><span class="idx">1</span>You</li>
+        <li><span class="idx">2</span>The song</li>
+        <li><span class="idx">3</span>Timing</li>
       </ol>
       <p class="book-note">{s.booking_open ? (s.booking_note || "Booking now") : (s.booking_note || "Fully booked for now")} · I reply within 24 hours. Prefer email? <a href={`mailto:${s.contact_email}`}>{s.contact_email}</a></p>
     </aside>
