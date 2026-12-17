@@ -2,11 +2,16 @@
 // 3 Two doors: music videos / stories.
 import { getImage } from "astro:assets";
 import { bySlug, poster } from "../../data/work";
-const doors = [
+// A door shows a work loop (slug) or, for Stories, one of the story films (loop + still in public/media/stories/).
+const doors: { href: string; n: string; who: string; title: string; text: string; slug?: string; loop?: string; still?: string }[] = [
   { href: "/music-videos", n: "A", who: "For artists and labels", title: "Music videos", text: "Line-art lyric videos, animated music videos and Spotify Canvas loops.", slug: "end-of-the-sky" },
-  { href: "/book?service=story", n: "B", who: "For causes and brands", title: "Stories", text: "Short films that explain an idea and make people feel it.", slug: "aurora-room" },
+  { href: "/stories", n: "B", who: "For causes and brands", title: "Stories", text: "Short films that explain an idea and make people feel it.", loop: "/media/stories/03-noora-health.mp4", still: "/media/stories/03-noora-health.jpg" },
 ];
-const ds = await Promise.all(doors.map(async (d) => ({ ...d, poster: (await getImage({ src: poster(bySlug(d.slug)), width: 1280, format: "webp", quality: 70 })).src })));
+const ds = await Promise.all(doors.map(async (d) => ({
+  ...d,
+  poster: d.still ?? (await getImage({ src: poster(bySlug(d.slug!)), width: 1280, format: "webp", quality: 70 })).src,
+  src: d.loop ?? `/media/loops/${d.slug}.mp4`,
+})));
 ---
 <section class="doors-sec" aria-labelledby="doors-h">
   <div class="doors-head wrap">
@@ -16,7 +21,7 @@ const ds = await Promise.all(doors.map(async (d) => ({ ...d, poster: (await getI
   <div class="doors" data-doors>
     {ds.map((d) => (
       <a class="door" href={d.href} data-door data-follow="Open">
-        <video muted loop playsinline preload="none" poster={d.poster} data-src={`/media/loops/${d.slug}.mp4`} aria-hidden="true" tabindex="-1"></video>
+        <video muted loop playsinline preload="none" poster={d.poster} data-src={d.src} aria-hidden="true" tabindex="-1"></video>
         <span class="door-shade" aria-hidden="true"></span>
         <span class="door-in">
           <span class="door-top"><span class="door-n idx">{d.n}</span><span class="label">{d.who}</span></span>

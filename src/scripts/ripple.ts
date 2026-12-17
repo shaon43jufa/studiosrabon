@@ -12,6 +12,7 @@ void main() { vUv = uv; gl_Position = vec4(position, 0.0, 1.0); }`;
 const fragment = /* glsl */ `
 precision highp float;
 uniform sampler2D tMap; uniform vec2 uMouse; uniform float uTime; uniform float uStrength; uniform float uAspect;
+uniform vec2 uFit;
 varying vec2 vUv;
 void main() {
   vec2 p = vUv - uMouse; p.x *= uAspect;
@@ -20,12 +21,15 @@ void main() {
   float rings = sin(d * 46.0 - uTime * 5.2) * exp(-d * 6.0);
   float lens = smoothstep(0.32, 0.0, d);
   vec2 off = dir * (rings * 0.010 + lens * 0.035 * d) * uStrength;
-  vec2 uv = vUv - off;
+  // contain: the clip keeps its own shape inside the 16:9 frame; outside it stays transparent (the blurred poster shows)
+  vec2 base = (vUv - 0.5) * uFit + 0.5;
+  float inside = step(0.0, base.x) * step(base.x, 1.0) * step(0.0, base.y) * step(base.y, 1.0);
+  vec2 uv = base - off;
   float r = texture2D(tMap, uv - off * 0.6).r;
   float g = texture2D(tMap, uv).g;
   float b = texture2D(tMap, uv + off * 0.6).b;
   vec3 col = vec3(r, g, b) * (1.0 + lens * 0.08 * uStrength);
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * inside, inside);
 }`;
 
 function playIn(card: HTMLElement) {
@@ -52,7 +56,7 @@ export function initWorkCards(root: ParentNode = document) {
   }
 
   let renderer: Renderer | null = null;
-  try { renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 1.5), alpha: false, antialias: false }); } catch { renderer = null; }
+  try { renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 1.5), alpha: true, antialias: false }); } catch { renderer = null; }
 
   const state = { mx: 0.5, my: 0.5, tx: 0.5, ty: 0.5, strength: 0 };
   let current: HTMLElement | null = null, video: HTMLVideoElement | null = null, raf = 0;
@@ -61,7 +65,7 @@ export function initWorkCards(root: ParentNode = document) {
     const gl = renderer.gl;
     const texture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR, wrapS: gl.CLAMP_TO_EDGE, wrapT: gl.CLAMP_TO_EDGE });
     const program = new Program(gl, { vertex, fragment, uniforms: {
-      tMap: { value: texture }, uMouse: { value: [0.5, 0.5] }, uTime: { value: 0 }, uStrength: { value: 0 }, uAspect: { value: 16 / 9 },
+      tMap: { value: texture }, uMouse: { value: [0.5, 0.5] }, uTime: { value: 0 }, uStrength: { value: 0 }, uAspect: { value: 16 / 9 }, uFit: { value: [1, 1] },
     } });
     const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
     const canvas = gl.canvas as HTMLCanvasElement;
@@ -74,7 +78,13 @@ export function initWorkCards(root: ParentNode = document) {
       program.uniforms.uMouse.value = [state.mx, state.my];
       program.uniforms.uTime.value = t / 1000;
       program.uniforms.uStrength.value = state.strength;
-      if (video.readyState >= 2) { texture.image = video; texture.needsUpdate = true; renderer!.render({ scene: mesh }); canvas.style.opacity = "1"; }
+      if (video.readyState >= 2) {
+        // fit the clip's own shape into the frame (portrait Canvas loops stay portrait, landscape stays full)
+        const fa = program.uniforms.uAspect.value as number;
+        const va = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : fa;
+        program.uniforms.uFit.value = va < fa ? [fa / va, 1] : [1, va / fa];
+        texture.image = video; texture.needsUpdate = true; renderer!.render({ scene: mesh }); canvas.style.opacity = "1";
+      }
     };
 
     cards.forEach((card) => {

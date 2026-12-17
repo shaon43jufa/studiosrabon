@@ -31,8 +31,12 @@ const service = p.kind === "Spotify Canvas" ? "canvas" : p.kind === "Line-art ly
         <div class="phone">
           <video src={loop(p)} poster={posterImg.src} muted loop playsinline autoplay aria-label={`${p.title}, ${p.alts[0]}`}></video>
         </div>
-      ) : (
+      ) : p.cut ? (
         <Player src={cutSrc(p)} poster={posterImg.src} label={`${p.title}: an excerpt with the song's own audio`} />
+      ) : (
+        <div style="position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--storm)">
+          <video style="width:100%;height:100%;object-fit:cover" src={loop(p)} poster={posterImg.src} muted loop playsinline autoplay aria-label={`${p.title}, ${p.alts[0]}`}></video>
+        </div>
       )}
     </section>
 

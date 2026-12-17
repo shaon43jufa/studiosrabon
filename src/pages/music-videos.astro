@@ -22,21 +22,22 @@ const services = [
     tiers: [["Illustrated", "Full song, a scene per section, camera motion", "$250"], ["Story", "Your characters across the song, animatic first", "$500"], ["Paper 3D / hybrid", "A world the camera flies through, plus a 9:16 reel", "from $900"]],
   },
   {
-    key: "canvas", n: "03", name: "Spotify Canvas", from: 40, slug: "watercolour-bloom", vertical: true,
+    key: "canvas", n: "03", name: "Spotify Canvas", from: 40, slug: "watercolour-bloom", vertical: true, video: "/media/loops/canvas-sp1.mp4", still: "/media/loops/canvas-sp1.jpg",
     text: "An 8-second vertical loop that plays beside your song on Spotify, cut from your video or made new from your cover.",
     tiers: [["From your video", "A loop cut from the finished video", "$40"], ["New scene", "A custom loop made for the Canvas", "$80"], ["Pack of three", "Three loops for a single or an EP", "$150"]],
   },
 ];
-const sv = await Promise.all(services.map(async (s) => ({ ...s, poster: (await getImage({ src: poster(bySlug(s.slug)), width: 960, format: "webp", quality: 70 })).src })));
+const sv = await Promise.all(services.map(async (s) => ({ ...s, poster: s.still ?? (await getImage({ src: poster(bySlug(s.slug)), width: 960, format: "webp", quality: 70 })).src })));
 
 const looks = [
   { name: "Line", slug: "neon-drive", text: "White line on black, neon, or pencil on a warm ground. Drawings that move with the beat." },
   { name: "Illustrated", slug: "watercolour-morning", text: "Watercolour, flat colour or soft night light. A painted scene for every section." },
   { name: "Paper 3D", slug: "paper-snow", text: "A paper-cut world in layers, with a camera that flies through it." },
-  { name: "Hybrid", slug: "aurora-room", text: "Illustration and motion graphics together, for songs that change worlds halfway." },
-  { name: "Canvas", slug: "watercolour-bloom", text: "Short loops for Spotify, made to repeat without a seam." },
+  // video / still: a clip of its own (Hybrid: Dari, chat texts into the aurora scene; Canvas: the three-screen Fiverr clip; the $40 Spotify Canvas card: canvas-loops/sp-1, 9:16)
+  { name: "Hybrid", slug: "aurora-room", text: "Illustration and motion graphics together, for songs that change worlds halfway.", video: "/media/loops/hybrid-dari.mp4", still: "/media/loops/hybrid-dari.jpg" },
+  { name: "Canvas", slug: "watercolour-bloom", text: "Short loops for Spotify, made to repeat without a seam.", video: "/media/loops/canvas-fiverr.mp4", still: "/media/loops/canvas-fiverr.jpg" },
 ];
-const lk = await Promise.all(looks.map(async (l) => ({ ...l, poster: (await getImage({ src: poster(bySlug(l.slug)), width: 960, format: "webp", quality: 70 })).src })));
+const lk = await Promise.all(looks.map(async (l) => ({ ...l, poster: l.still ?? (await getImage({ src: poster(bySlug(l.slug)), width: 960, format: "webp", quality: 70 })).src })));
 
 const kit = bySlug("take-the-reins");
 const apiFaq = await getFaq("music_videos");
@@ -66,7 +67,7 @@ const faq = apiFaq.length ? apiFaq : fallbackFaq.filter((f) => f.group === "musi
       {sv.map((s) => (
         <article class="svc-card" data-fade>
           <div class:list={["svc-media", { vertical: s.vertical }]} style={s.vertical ? `--bg:url(${s.poster})` : undefined}>
-            <video muted loop playsinline preload="none" poster={s.poster} data-src={loop(bySlug(s.slug))} aria-hidden="true" tabindex="-1"></video>
+            <video muted loop playsinline preload="none" poster={s.poster} data-src={s.video ?? loop(bySlug(s.slug))} aria-hidden="true" tabindex="-1"></video>
           </div>
           <div class="svc-body">
             <span class="svc-n idx">{s.n}</span>
@@ -102,9 +103,9 @@ const faq = apiFaq.length ? apiFaq : fallbackFaq.filter((f) => f.group === "musi
           </li>
         ))}
       </ol>
-      <div class="look-view" aria-hidden="true" style={`--bg:url(${lk.find((l) => l.slug === "watercolour-bloom")!.poster})`}>
+      <div class="look-view" aria-hidden="true" style={`--bg:url(${sv.find((s) => s.vertical)!.poster})`}>
         {lk.map((l, i) => (
-          <video class:list={{ on: i === 0, vertical: l.slug === "watercolour-bloom" }} muted loop playsinline preload="none" poster={l.poster} data-src={loop(bySlug(l.slug))} data-lv={i} tabindex="-1"></video>
+          <video class:list={{ on: i === 0, vertical: !!l.vertical }} muted loop playsinline preload="none" poster={l.poster} data-src={l.video ?? loop(bySlug(l.slug))} data-lv={i} tabindex="-1"></video>
         ))}
       </div>
     </div>

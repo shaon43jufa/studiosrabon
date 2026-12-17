@@ -1,5 +1,5 @@
 /**
- * The 12 public projects. No artist names, no song titles: each piece is named for what you see.
+ * The 13 public projects. No artist names, no song titles: each piece is named for what you see.
  * Media comes from research/make_site_media.py:
  *   public/media/loops/<slug>.mp4, public/media/cuts/<slug>.mp4, src/assets/work/<slug>(-1..3).jpg
  */
@@ -10,6 +10,7 @@ export type Kind = "Animated music video" | "Line-art lyric video" | "Spotify Ca
 
 export interface Project {
   slug: string;
+  loop?: string;     // hover loop / case clip when it is not public/media/loops/<slug>.mp4
   title: string;
   kind: Kind;
   style: Style;
@@ -46,13 +47,13 @@ export const projects: Project[] = [
     alts: ["A neon line drawing of a man beside a car on a dark road", "Neon plants and a figure", "A figure leaning out of a car door, drawn in neon", "A neon staircase"],
   },
   {
-    slug: "aurora-room", title: "Aurora Room", kind: "Animated music video", style: "Hybrid",
-    look: "Illustration and motion graphics", length: "3:29", feature: true,
-    song: "A plea to someone leaving: hold on, don't go.",
-    idea: "It starts in a small room with rain on the window and a phone that won't ring. When the chorus opens up, the room gives way to an aurora over a fjord, and the song ends on a sunrise.",
-    role: ["Built to the client's brief", "Illustration", "Motion graphics", "Animation and edit"],
+    slug: "aurora-room", title: "Quiet Corner", kind: "Line-art lyric video", style: "Line",
+    look: "Neon line on black, cut to the lyric", length: "3:10", feature: true,
+    song: "A song about saying yes when it isn't okay.",
+    idea: "Neon line drawings on black, cut to the song's own audio: 'sweet and silken', 'and it ain't right', 'quiet in the corner, oh so softly', 'saying yes and all right'.",
+    role: ["Line art from the lyric", "Edit"],
     cut: true,
-    alts: ["An aurora over a still fjord with red cabins", "A person on a bed with a phone, rain on the window", "Aurora over snowy mountains", "Sunrise over a misty fjord"],
+    alts: ["A figure stands in a corner, with 'Quiet in the corner' on screen","Overlapping line faces, with 'sweet and silken' fading in", "Overlapping line faces, with 'and it ain't right' on screen", "A girl sits against a wall while a group talks, 'saying yes' fading in"],
   },
   {
     slug: "night-workshop", title: "Night Workshop", kind: "Animated music video", style: "Illustrated",
@@ -62,7 +63,7 @@ export const projects: Project[] = [
     role: ["Illustration", "Animation", "Edit and timing"],
     credit: "The client wrote the story and the characters. We went through feedback rounds until every scene matched what he imagined.",
     cut: true,
-    alts: ["A watercolour room with a piano and guitars", "A painted castle", "A woman wrapped in drifting smoke", "A smiling guitarist"],
+    alts: ["A man with long hair plays a piano in a stone room, with a lyric on screen", "A guitarist at a piano in a stone room, with a lyric on screen", "A sunlit watercolour room with a grand piano and two guitars", "A spoon lifts coloured powder from a glass bowl, with lyrics on screen"],
   },
   {
     slug: "watercolour-morning", title: "Watercolour Morning", kind: "Animated music video", style: "Illustrated",
@@ -71,7 +72,7 @@ export const projects: Project[] = [
     idea: "One watercolour painting for each part of the song, getting brighter as it goes: grey clouds, then kites, then a rainbow over a stone bridge.",
     role: ["Watercolour scenes for each section", "Animation", "Edit"],
     cut: true,
-    alts: ["Two people under umbrellas walk beneath a watercolour rainbow", "A man looks up at breaking clouds", "Kites over the rooftops", "A fountain in a sunny park"],
+    alts: ["Two people under umbrellas walk beneath a watercolour rainbow", "A blue sky with a golden sun above city towers, with a lyric on screen", "Dogs run after a frisbee in a park under dandelions, with a lyric on screen", "A fountain in a sunny park with children, with lyrics on screen"],
   },
   {
     slug: "take-the-reins", title: "Take the Reins", kind: "Line-art lyric video", style: "Line",
@@ -80,7 +81,7 @@ export const projects: Project[] = [
     idea: "Pencil drawings set in depth, so the camera can move between them: rain on a pond, a deer in the grass, a rider at full gallop on the line about taking the reins.",
     role: ["Line art for each lyric", "3D camera", "Animation and edit"],
     extra: "The client ordered a 9:16 version afterwards.", cut: true,
-    alts: ["A pencil drawing of a woman riding a galloping horse", "Raindrops falling on a pond", "A girl with a deer and rabbits", "A woman with tea at a window"],
+    alts: ["A pencil drawing of a woman riding a galloping horse", "Rain falling on a pond with reeds, with lyrics on screen", "Two women with coffee on a sofa, with lyrics on screen", "A woman riding a horse, with lyrics on screen"],
   },
   {
     slug: "end-of-the-sky", title: "End of the Sky", kind: "Line-art lyric video", style: "Line",
@@ -101,14 +102,13 @@ export const projects: Project[] = [
     alts: ["A lone figure before a lit house in the fog", "A walker between dark mountains", "A glowing blue cello in the night", "Cellos floating among pink clouds"],
   },
   {
-    slug: "jump-shot", title: "Jump Shot", kind: "Animated music video", style: "Illustrated",
-    look: "Flat colour, sports and romance", length: "1:53",
-    song: "A love story told as a turnaround on the court.",
-    idea: "Basketball as a love story: a gym, a jump shot under the arena lights, a walk by the river at sunset.",
-    role: ["Illustration to the client's shot list", "Animation", "Edit"],
-    credit: "The client directed the characters, art style, story and shots. I adjusted some artworks to fit the song better.",
+    slug: "jump-shot", title: "Blue Hour", kind: "Animated music video", style: "Illustrated",
+    look: "Night blues, lakes and a city", length: "3:01",
+    song: "A Hindi love song about wanting the old days back.",
+    idea: "Night scenes in blue and violet: a couple on a lake shore under the moon, a man writing by a neon window, a dance above the city. Each part of the song moves to another place in the same love story.",
+    role: ["Illustrated scenes for each section", "Animation", "Edit"],
     cut: true,
-    alts: ["A player leaps for the hoop in a packed arena", "Two people by a piano with music notes", "Friends playing basketball in a bright gym", "A couple talking by a winding river"],
+    alts: ["Two people dance high above a city at night", "A couple on a lake shore under the moon", "A man writing by a neon window", "A couple embrace above the city lights"],
   },
   {
     slug: "taking-it-slow", title: "Taking It Slow", kind: "Line-art lyric video", style: "Line",
@@ -129,14 +129,22 @@ export const projects: Project[] = [
     alts: ["A woman in a violet dress reaches for a glowing star", "A woman sitting on a crescent moon", "A woman on a balcony under the moon", "A woman with wings in a white gown"],
   },
   {
-    slug: "watercolour-bloom", title: "Watercolour Bloom", kind: "Spotify Canvas", style: "Canvas",
-    look: "Watercolour splash, 8 s loop", length: "0:08", vertical: true,
-    song: "A love song with a warm, hand-painted cover.",
-    idea: "The cover art blooms out of wet watercolour and settles, then loops without a seam, made to play beside the song on Spotify. Shown here cropped, to keep the cover's title and name off this page.",
-    role: ["Canvas loop from the cover art"],
-    extra: "The client asked for a watercolour splash. This is the one that was sent.",
+    slug: "watercolour-bloom", loop: "/media/loops/canvas-sp1.mp4", title: "Watercolour Bloom", kind: "Spotify Canvas", style: "Canvas",
+    look: "Watercolour, 8 s loop", length: "0:08", vertical: true,
+    song: "A painted tree in the snow, with the first blue flowers coming up at its roots.",
+    idea: "A vertical loop for Spotify, cut to 8 seconds so it repeats without a seam. The light moves through the trunk and the flowers stay in place.",
+    role: ["Canvas loop", "Edit"],
     cut: false,
-    alts: ["A watercolour portrait of a laughing couple, the woman on the man's back", "Paint blooming on a pale ground", "The couple's faces appearing out of the paint", "The portrait almost complete"],
+    alts: ["A painted tree in snow, blue flowers at its roots", "Light falling through the trunk", "Roots over the wet ground", "The trunk and flowers in shade"],
+  },
+  {
+    slug: "late-messages", loop: "/media/loops/hybrid-dari.mp4", title: "Late Messages", kind: "Animated music video", style: "Hybrid",
+    look: "Phone chat, then a night city under the aurora", length: "3:29",
+    song: "A song told in messages: the words arrive one line at a time, and then the night opens up.",
+    idea: "The phone chat builds the lyrics in the bedroom glow. When the chorus comes, the chat gives way to the aurora over the city, with the lyric on screen.",
+    role: ["Hybrid illustration and motion graphics", "Edit"],
+    cut: false,
+    alts: ["A phone chat fills the screen, the bedroom glow behind it", "Lyric messages stacked in the chat", "Chat bubbles climbing the screen above the input bar", "The night city under the aurora, with a lyric on screen"],
   },
 ];
 
@@ -150,6 +158,6 @@ export function img(name: string): ImageMetadata {
 }
 export const poster = (p: Project) => img(p.slug);
 export const still = (p: Project, i: 1 | 2 | 3) => img(`${p.slug}-${i}`);
-export const loop = (p: Project) => `/media/loops/${p.slug}.mp4`;
+export const loop = (p: Project) => p.loop ?? `/media/loops/${p.slug}.mp4`;
 export const cutSrc = (p: Project) => `/media/cuts/${p.slug}.mp4`;
 export const bySlug = (s: string) => projects.find((p) => p.slug === s)!;

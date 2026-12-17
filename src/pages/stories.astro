@@ -1,0 +1,67 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHead from "../components/PageHead.astro";
+import Player from "../components/Player.astro";
+
+// The three films, in the order they were named. Full length, web copies in public/media/stories/.
+// Credit lines are drafted from the file names: confirm the client and roles before publishing.
+const films = [
+  {
+    n: "01", title: "Plan International", file: "01-plan",
+    credit: "Made at my former office in Dhaka for Plan International.",
+    text: "An animated film with subtitles. A field officer prepares a community session on child marriage, and power cuts stop the computer work, so the picture-based module is drawn by hand.",
+  },
+  {
+    n: "02", title: "UNDP", file: "02-avcb",
+    credit: "Made at my former office in Dhaka for UNDP.",
+    text: "Painted village scenes that build from a line drawing into full colour, one place after another, with the story moving through the village.",
+  },
+  {
+    n: "03", title: "Noora Health", file: "03-noora-health",
+    credit: "Made at my former office in Dhaka for Noora Health.",
+    text: "A 2D animated film set in a hospital ward and at home. A family at a patient's bedside, a nurse, and the phone calls that carry the care from one to the other.",
+  },
+].map((f) => ({ ...f, src: `/media/stories/${f.file}.mp4`, poster: `/media/stories/${f.file}.jpg` }));
+---
+<Site title="Stories" description="Short films for causes and brands, made at my former Dhaka office: animated explainers that carry an idea to the people it's for." rain={0.12}>
+  <PageHead n="B" label="Stories" title={`Short films that <em>explain</em> an idea and make people feel it.`} lede="Three films, in order. Each one was made for a real project, and the line under it says who for. Sound is on in every film, as it was made.">
+    <a class="pill book" href="/book?service=story">Tell me your story <span class="arrow" aria-hidden="true">→</span></a>
+  </PageHead>
+
+  {films.map((f) => (
+    <section class="story section wrap" aria-labelledby={`film-${f.n}`}>
+      <div class="story-head">
+        <p class="chapter"><span class="idx">{f.n}</span><span class="label">Film</span></p>
+        <h2 class="display h2" id={`film-${f.n}`} data-reveal>{f.title}</h2>
+      </div>
+      <div class="story-media" data-fade>
+        <Player src={f.src} poster={f.poster} label={`${f.title}: a film with its own sound`} note="Sound on, as it was made" />
+      </div>
+      <div class="story-text" data-fade>
+        <p class="story-credit label">{f.credit}</p>
+        <p class="story-desc">{f.text}</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="story-cta section wrap">
+    <h2 class="display h2" data-reveal>Have a cause or a story? <em class="hot">Let's talk.</em></h2>
+    <a class="pill book" href="/book?service=story" data-magnetic="0.4">Start a brief <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Site>
+
+<style>
+  .story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 72px); align-items: start; border-top: 1px solid var(--mist-line); }
+  .story-head .h2 { margin: 18px 0 0; }
+  .story-media { min-width: 0; }
+  .story-text { grid-column: 2; margin-top: 4px; }
+  .story-credit { margin: 0; color: var(--mist-3); }
+  .story-desc { margin: 14px 0 0; color: var(--mist-2); font-size: 17.5px; line-height: 1.7; max-width: 34em; }
+  .story-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-block: clamp(80px, 14vh, 150px); border-top: 1px solid var(--mist-line); }
+  .story-cta .h2 { margin: 0; }
+
+  @media (max-width: 860px) {
+    .story { grid-template-columns: 1fr; }
+    .story-text { grid-column: 1; }
+  }
+</style>
