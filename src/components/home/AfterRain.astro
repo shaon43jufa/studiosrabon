@@ -15,9 +15,7 @@ const codes = ["0:28", "0:57", "1:32", "1:59", "2:17", "2:53"];
   </div>
 
   <ol class="steps wrap">
-    <svg class="after-line" data-after-line viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true">
-      <path pathLength="1" d="M38 -40 V80 C38 100 61.5 96 61.5 118 V180 C61.5 200 38 196 38 218 V280 C38 300 61.5 296 61.5 318 V440" />
-    </svg>
+    <svg class="after-line" data-after-line aria-hidden="true"><path /></svg>
     <li class="step s1">
       <div class="step-text" data-fade>
         <span class="step-n idx">01</span>
@@ -70,12 +68,12 @@ const codes = ["0:28", "0:57", "1:32", "1:59", "2:17", "2:53"];
 </section>
 
 <style>
-  .after { position: relative; background: var(--cream-ground); color: var(--cream-ink); padding-block: clamp(110px, 16vh, 180px); overflow: hidden; }
+  .after { position: relative; isolation: isolate; background: var(--cream-ground); color: var(--cream-ink); padding-block: clamp(110px, 16vh, 180px); overflow: hidden; }
   .after :global(.label) { color: var(--cream-meta); }
   .after .chapter .idx { color: #c8560b; }
   .after .lede { color: rgba(14, 22, 38, 0.72); }
-  .after-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .after-line path { fill: none; stroke: var(--cream-ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.55; }
+  .after-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: visible; }
+  .after-line path { fill: none; stroke: var(--cream-ink); stroke-width: 1.3px; opacity: 0.55; }
   .after-head { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 28em); align-items: end; column-gap: 48px; margin-bottom: clamp(72px, 12vh, 140px); }
   .after-head .chapter { grid-column: 1 / -1; }
   .after-head .h2 { margin: 20px 0 0; }
@@ -111,13 +109,48 @@ const codes = ["0:28", "0:57", "1:32", "1:59", "2:17", "2:53"];
 <script>
   import { gsap, ScrollTrigger, reduce } from "srabon-ui/js/motion.js";
   const sec = document.querySelector<HTMLElement>("[data-after]")!;
-  const path = sec.querySelector<SVGPathElement>("[data-after-line] path")!;
+  const svg = sec.querySelector<SVGSVGElement>("[data-after-line]")!;
+  const path = svg.querySelector<SVGPathElement>("path")!;
+  const steps = sec.querySelector<HTMLElement>(".steps")!;
   const v = sec.querySelector<HTMLVideoElement>("video[data-src]")!;
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src!; v.play().catch(() => {}); } else v.pause();
   }, { threshold: 0.4 }).observe(v);
-  if (reduce) path.style.strokeDashoffset = "0";
-  else gsap.to(path, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".steps", start: "top 75%", end: "bottom 70%", scrub: 0.6 } });
+  // Draw progress is a 0..1 value over the path's real length (in px), so it works at any width.
+  const prog = { p: 1 };
+  function applyDash() {
+    const L = path.getTotalLength();
+    path.style.strokeDasharray = `${L} ${L}`;
+    path.style.strokeDashoffset = `${prog.p * L}`;
+  }
+  // The connector is built from the real step boxes, one S-jog in each gap between two steps,
+  // so it always reaches the next step. Pixel viewBox = no stretched stroke.
+  function drawLine() {
+    const box = svg.getBoundingClientRect();
+    const W = box.width, H = box.height;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const lis = [...steps.querySelectorAll<HTMLElement>(":scope > li.step")].map((li) => li.getBoundingClientRect());
+    const top = (r: DOMRect) => r.top - box.top;
+    const bottom = (r: DOMRect) => r.bottom - box.top;
+    const xs = [0.38 * W, 0.615 * W];
+    let x = xs[0];
+    let d = `M${x} ${top(lis[0]) - 100}`;
+    for (let k = 1; k < lis.length; k++) {
+      const gapTop = bottom(lis[k - 1]), gapBot = top(lis[k]);
+      const s = Math.min((gapBot - gapTop) * 0.9, 180);
+      const y0 = (gapTop + gapBot) / 2 - s / 2;
+      const nx = k % 2 === 1 ? xs[1] : xs[0];
+      d += ` V${y0} C${x} ${y0 + s / 2} ${nx} ${y0 + s / 2} ${nx} ${y0 + s}`;
+      x = nx;
+    }
+    d += ` V${bottom(lis[lis.length - 1]) + 100}`;
+    path.setAttribute("d", d);
+    applyDash();
+  }
+  drawLine();
+  new ResizeObserver(drawLine).observe(steps);
+  if (reduce) { prog.p = 0; applyDash(); }
+  else gsap.to(prog, { p: 0, ease: "none", onUpdate: applyDash, scrollTrigger: { trigger: ".steps", start: "top 75%", end: "bottom 70%", scrub: 0.6 } });
   // the rain stops here
   ScrollTrigger.create({
     trigger: sec, start: "top 85%", end: "bottom 20%",
